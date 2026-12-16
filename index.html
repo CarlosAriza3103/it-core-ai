@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT-Core AI | Soporte Técnico Inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.5">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8M12 17v4" />
+      </svg>
+      IT-Core <span>AI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Mesa de Ayuda</a>
+      <a href="#diagnosticos">Diagnóstico Rápido</a>
+      <a href="admin.html" class="btn-admin-link">Acceso Sistemas</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero + Asistente Virtual -->
+    <section class="hero-grid">
+      <div class="hero-text">
+        <span class="badge-top">SOPORTE TÉCNICO CORPORATIVO</span>
+        <h1>Resolvemos tus fallas técnicas que <span>impulsan</span> tu trabajo.</h1>
+        <p>Describe el inconveniente con tu equipo, correo o red. Nuestro asistente con IA te guiará paso a paso al instante o generará un ticket prioritario para Sistemas.</p>
+        <button class="btn-primary" onclick="document.getElementById('userInput').focus()">
+          Iniciar diagnóstico ahora &rarr;
+        </button>
+      </div>
+
+      <!-- Ventana de Chat -->
+      <div class="chat-card">
+        <div class="chat-header">
+          <div class="chat-status">
+            <span class="status-dot"></span>
+            Asistente Virtual IT-Core
+          </div>
+          <button class="btn-outline" onclick="resetChat()" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Nuevo chat</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">
+            ¡Hola! Soy el asistente de Soporte Técnico. Cuéntame qué sucede con tu computador, correo o impresora, o elige una opción rápida abajo.
+          </div>
+        </div>
+
+        <div class="chat-escalation-bar" id="escalationBar" style="display: none;">
+          <span>¿El problema continúa después de probar estos pasos?</span>
+          <button class="btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openTicketModal()">
+            Enviar ticket a Sistemas
+          </button>
+        </div>
+
+        <form class="chat-input-area" onsubmit="handleSendMessage(event)">
+          <input type="text" id="userInput" placeholder="Ej: Mi Outlook no recibe correos o dice archivo lleno..." required autocomplete="off" />
+          <button type="submit" class="btn-primary" id="sendBtn">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3 Tarjetas Blancas de Diagnóstico Rápido -->
+    <section class="quick-grid" id="diagnosticos">
+      <div class="feature-card" onclick="quickPrompt('Mi correo Outlook no abre o me muestra un error de almacenamiento.')">
+        <div class="icon-box">✉️</div>
+        <h3>Correo y Outlook</h3>
+        <p>Problemas al enviar o recibir mensajes, buzones llenos o errores de sincronización.</p>
+      </div>
+
+      <div class="feature-card" onclick="quickPrompt('No tengo acceso a internet o a las carpetas compartidas de la red.')">
+        <div class="icon-box">🌐</div>
+        <h3>Red e Internet</h3>
+        <p>Fallas de conexión Wi-Fi, cable de red, acceso a carpetas internas o sistemas.</p>
+      </div>
+
+      <div class="feature-card" onclick="quickPrompt('La impresora no imprime o mi computador está muy lento.')">
+        <div class="icon-box">🖨️</div>
+        <h3>Equipos e Impresoras</h3>
+        <p>Atascos de impresión, escáner, lentitud en Windows o fallas en periféricos.</p>
+      </div>
+    </section>
+
+    <!-- Bloque Azul Inferior de Indicadores -->
+    <section class="stats-banner">
+      <div class="stat-item">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-info">
+          <h4>&lt; 2 min</h4>
+          <span>Tiempo promedio de diagnóstico</span>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-info">
+          <h4>24/7</h4>
+          <span>Asistencia automatizada nivel 1</span>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <h4>100%</h4>
+          <span>Trazabilidad directa con Sistemas</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal para crear ticket cuando la IA no basta -->
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="modal-card">
+      <h2 style="margin-bottom: 0.4rem;">Escalar Caso a Sistemas</h2>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+        La IA ya preparó el diagnóstico técnico de tu conversación. Completa tus datos para asignarlo.
+      </p>
+      <form onsubmit="submitTicket(event)">
+        <div class="form-group">
+          <label>Tu Nombre Completo</label>
+          <input type="text" id="empName" placeholder="Ej: Carlos Pérez" required />
+        </div>
+        <div class="form-group">
+          <label>Área o Departamento</label>
+          <select id="empArea" required>
+            <option value="">Selecciona tu área...</option>
+            <option value="Administración / Contabilidad">Administración / Contabilidad</option>
+            <option value="Logística y Almacén">Logística y Almacén</option>
+            <option value="Ventas / Comercial">Ventas /
