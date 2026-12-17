@@ -140,8 +140,12 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="empExt">Extensión o Teléfono (opcional)</label>
-          <input type="text" id="empExt" placeholder="Ej: Ext. 104 o 3001234567" />
+          <label for="empEmail">Correo Electrónico</label>
+          <input type="email" id="empEmail" placeholder="Ej: nombre@empresa.com" required />
+        </div>
+        <div class="form-group">
+          <label for="empIssue">Resumen breve del problema</label>
+          <input type="text" id="empIssue" maxlength="120" placeholder="Ej: Stawikon se quedó pegado en el escritorio remoto" required />
         </div>
         <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
           <button type="button" class="btn-outline" onclick="closeTicketModal()">Cancelar</button>
