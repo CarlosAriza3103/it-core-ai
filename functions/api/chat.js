@@ -78,10 +78,10 @@ export async function onRequestPost(context) {
         body: JSON.stringify({
           system_instruction: { parts: [{ text: systemRules }] },
           contents,
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 350,
-          },
+         generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 750,
+        },
         }),
       });
 
