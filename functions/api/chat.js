@@ -10,8 +10,32 @@ export async function onRequestPost(context) {
       );
     }
 
+    const safeMessages = Array.isArray(messages) ? messages : [];
+    const lastUserMessage =
+      [...safeMessages]
+        .reverse()
+        .find((m) => m.role === "user")?.content?.trim() || "";
+
+    const isAmbiguousShortInput =
+      lastUserMessage.length <= 2 &&
+      !/^(si|sí|no|ok)$/i.test(lastUserMessage);
+
+    if (isAmbiguousShortInput && safeMessages.length <= 2) {
+      return new Response(
+        JSON.stringify({
+          reply:
+            "No entendí bien a qué te refieres con ese mensaje. ¿Qué inconveniente tienes hoy (computador, correo, red, impresora o alguna aplicación)?",
+          model: "local-guard",
+        }),
+        { headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     let systemRules =
-      "Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Nunca pidas al empleado ejecutar comandos de administrador ni instalar software por su cuenta. Si no se resuelve tras tus pasos, indícale que presione el botón Enviar ticket a Sistemas.";
+      "Eres el asistente de soporte técnico nivel 1 de la empresa. Responde siempre en español, de forma amable, clara y breve. " +
+      "REGLA DE PERMISOS (MUY IMPORTANTE): Los usuarios NO pueden abrir ni modificar la Configuración (Settings) del equipo o del sistema; eso es exclusivo del área de Sistemas. NUNCA le pidas al usuario abrir Configuración, cambiar ajustes del sistema, ejecutar comandos ni instalar software por su cuenta. " +
+      "REGLA DE AMBIGÜEDAD: Si el usuario envía una letra suelta, un saludo o un mensaje que no describe un problema concreto (por ejemplo 's', 'a' o 'hola'), NO des pasos de solución; solo pregúntale qué falla presenta y en qué equipo o programa ocurre. " +
+      "REGLA DE PASOS: Solo cuando describa un problema concreto, da COMO MÁXIMO 3 pasos sencillos que el usuario sí pueda hacer sin permisos especiales. Si el problema requiere entrar a Configuración o no se resuelve con esos pasos, indícale que presione el botón Enviar ticket a Sistemas.";
 
     if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
       const cfgRes = await fetch(
@@ -26,12 +50,12 @@ export async function onRequestPost(context) {
       if (cfgRes.ok) {
         const cfgData = await cfgRes.json();
         if (cfgData?.[0]?.system_rules) {
-          systemRules = cfgData[0].system_rules;
+          systemRules = `${cfgData[0].system_rules} ${systemRules}`;
         }
       }
     }
 
-    const contents = (messages || []).map((m) => ({
+    const contents = safeMessages.map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     }));
@@ -55,8 +79,8 @@ export async function onRequestPost(context) {
           system_instruction: { parts: [{ text: systemRules }] },
           contents,
           generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 450,
+            temperature: 0.1,
+            maxOutputTokens: 350,
           },
         }),
       });
