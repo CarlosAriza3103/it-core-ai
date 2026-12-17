@@ -29,14 +29,14 @@
       </p>
       <form onsubmit="handleAdminLogin(event)">
         <div class="form-group">
-          <label>Correo Corporativo</label>
-          <input type="email" id="adminEmail" placeholder="sistemas@empresa.com" required />
+          <label for="adminEmail">Correo Corporativo</label>
+          <input type="email" id="adminEmail" placeholder="sistemas@empresa.com" autocomplete="email" required />
         </div>
         <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="adminPass" placeholder="••••••••" required />
+          <label for="adminPass">Contraseña</label>
+          <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+        <button type="submit" id="adminLoginBtn" class="btn-primary" style="width: 100%; justify-content: center;">
           Ingresar al Panel
         </button>
       </form>
@@ -57,7 +57,7 @@
         <h3 style="margin-bottom: 0.4rem;">Instrucciones Internas para la IA</h3>
         <p style="margin-bottom: 1rem;">Define qué políticas debe respetar el asistente al responder a los empleados:</p>
         <div class="form-group">
-          <textarea id="aiRulesText" rows="4">Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Nunca pidas al empleado ejecutar comandos de administrador ni instalar software por su cuenta. Si menciona fallas de servidor o daño físico, indícale que envíe el ticket a Sistemas.</textarea>
+          <textarea id="aiRulesText" rows="4">Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Los usuarios no tienen permiso para abrir Configuración ni instalar software; nunca pidas abrir Configuración, ejecutar comandos de administrador ni instalar programas. Si el caso requiere ajuste restringido o daño físico, indícale que envíe el ticket a Sistemas.</textarea>
         </div>
         <button class="btn-primary" onclick="saveAiRules()">Guardar Reglas en la Nube</button>
       </div>
@@ -83,7 +83,6 @@
     </section>
   </main>
 
-  <!-- SDK de Supabase agregado -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
