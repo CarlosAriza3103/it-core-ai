@@ -86,23 +86,27 @@ async function submitTicket(e) {
   if (e) e.preventDefault();
   const name = document.getElementById('empName').value.trim();
   const area = document.getElementById('empArea').value;
-  const ext = document.getElementById('empExt').value.trim() || 'N/A';
+  const email = document.getElementById('empEmail').value.trim();
+  const shortIssue = document.getElementById('empIssue').value.trim();
 
-  const summary = conversationHistory
+  const chatLog = conversationHistory
     .map((m) => `${m.role === 'user' ? 'Usuario' : 'IA'}: ${m.content}`)
     .join('\n');
+
+  const summary = `Resumen: ${shortIssue}${chatLog ? `\n\n${chatLog}` : ''}`;
 
   const isUrgent =
     summary.toLowerCase().includes('red') ||
     summary.toLowerCase().includes('internet') ||
     summary.toLowerCase().includes('outlook') ||
-    summary.toLowerCase().includes('servidor');
+    summary.toLowerCase().includes('servidor') ||
+    summary.toLowerCase().includes('stawikon');
 
   const { error } = await supabaseClient.from('tickets').insert([
     {
       employee_name: name,
       area: area,
-      extension: ext,
+      extension: email, // Se guarda el correo en la columna existente
       diagnosis: summary,
       priority: isUrgent ? 'Alta' : 'Media',
       status: 'Pendiente'
@@ -115,6 +119,11 @@ async function submitTicket(e) {
   }
 
   closeTicketModal();
+  document.getElementById('empName').value = '';
+  document.getElementById('empArea').value = '';
+  document.getElementById('empEmail').value = '';
+  document.getElementById('empIssue').value = '';
+
   appendMessage(
     `✅ Ticket registrado en la base de datos de Sistemas para ${name}. Un técnico revisará tu caso pronto.`,
     'bot'
