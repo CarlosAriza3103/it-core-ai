@@ -37,7 +37,7 @@ export async function onRequestPost(context) {
     }));
 
     const models = [
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       "gemini-2.0-flash",
       "gemini-flash-latest",
     ];
@@ -76,12 +76,15 @@ export async function onRequestPost(context) {
       lastError = data.error?.message || "Error consultando Gemini";
       lastStatus = geminiRes.status;
 
-      const isHighDemand =
+      const shouldRetryOtherModel =
         geminiRes.status === 503 ||
         geminiRes.status === 429 ||
-        /high demand|overloaded|quota|resource_exhausted/i.test(lastError);
+        geminiRes.status === 404 ||
+        /high demand|overloaded|quota|resource_exhausted|not found|no longer available/i.test(
+          lastError
+        );
 
-      if (!isHighDemand) {
+      if (!shouldRetryOtherModel) {
         break;
       }
     }
