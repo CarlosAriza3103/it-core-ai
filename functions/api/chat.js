@@ -1,6 +1,6 @@
 export async function onRequestPost(context) {
   try {
-    const { request, env } = context;
+    const { request, env } = context; //
     const { messages } = await request.json();
 
     if (!env.GEMINI_API_KEY) {
