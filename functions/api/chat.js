@@ -1,6 +1,6 @@
 export async function onRequestPost(context) {
   try {
-    const { request, env } = context; //
+    const { request, env } = context;
     const { messages } = await request.json();
 
     if (!env.GEMINI_API_KEY) {
@@ -10,7 +10,6 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 1. Leer las reglas de la empresa desde Supabase (si existen)
     let systemRules =
       "Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Nunca pidas al empleado ejecutar comandos de administrador ni instalar software por su cuenta. Si no se resuelve tras tus pasos, indícale que presione el botón Enviar ticket a Sistemas.";
 
@@ -32,42 +31,63 @@ export async function onRequestPost(context) {
       }
     }
 
-    // 2. Formatear historial para Google Gemini
     const contents = (messages || []).map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     }));
 
-    // 3. Llamar a Google Gemini usando la API Key secreta de Cloudflare
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${env.GEMINI_API_KEY}`;
+    const models = [
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+      "gemini-flash-latest",
+    ];
 
-    const geminiRes = await fetch(geminiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemRules }] },
-        contents,
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 450,
-        },
-      }),
-    });
+    let lastError = "Error consultando Gemini";
+    let lastStatus = 500;
 
-    const data = await geminiRes.json();
+    for (const model of models) {
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`;
 
-    if (!geminiRes.ok) {
-      return new Response(
-        JSON.stringify({ error: data.error?.message || "Error consultando Gemini" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
-      );
+      const geminiRes = await fetch(geminiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemRules }] },
+          contents,
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 450,
+          },
+        }),
+      });
+
+      const data = await geminiRes.json();
+
+      if (geminiRes.ok) {
+        const reply =
+          data.candidates?.[0]?.content?.parts?.[0]?.text ||
+          "No pude generar una respuesta. Por favor envía un ticket a Sistemas.";
+
+        return new Response(JSON.stringify({ reply, model }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      lastError = data.error?.message || "Error consultando Gemini";
+      lastStatus = geminiRes.status;
+
+      const isHighDemand =
+        geminiRes.status === 503 ||
+        geminiRes.status === 429 ||
+        /high demand|overloaded|quota|resource_exhausted/i.test(lastError);
+
+      if (!isHighDemand) {
+        break;
+      }
     }
 
-    const reply =
-      data.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "No pude generar una respuesta. Por favor envía un ticket a Sistemas.";
-
-    return new Response(JSON.stringify({ reply }), {
+    return new Response(JSON.stringify({ error: lastError }), {
+      status: lastStatus === 503 || lastStatus === 429 ? lastStatus : 500,
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
