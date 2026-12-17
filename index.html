@@ -32,7 +32,7 @@
         <span class="badge-top">SOPORTE TÉCNICO CORPORATIVO</span>
         <h1>Resolvemos tus fallas técnicas que <span>impulsan</span> tu trabajo.</h1>
         <p>Describe el inconveniente con tu equipo, correo o red. Nuestro asistente con IA te guiará paso a paso al instante o generará un ticket prioritario para Sistemas.</p>
-        <button class="btn-primary" onclick="document.getElementById('userInput').focus()">
+        <button type="button" class="btn-primary" onclick="document.getElementById('userInput').focus()">
           Iniciar diagnóstico ahora &rarr;
         </button>
       </div>
@@ -44,7 +44,7 @@
             <span class="status-dot"></span>
             Asistente Virtual IT-Core
           </div>
-          <button class="btn-outline" onclick="resetChat()" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Nuevo chat</button>
+          <button type="button" class="btn-outline" onclick="resetChat()" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Nuevo chat</button>
         </div>
 
         <div class="chat-messages" id="chatMessages">
@@ -55,7 +55,7 @@
 
         <div class="chat-escalation-bar" id="escalationBar" style="display: none;">
           <span>¿El problema continúa después de probar estos pasos?</span>
-          <button class="btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openTicketModal()">
+          <button type="button" class="btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openTicketModal()">
             Enviar ticket a Sistemas
           </button>
         </div>
@@ -125,13 +125,34 @@
       </p>
       <form onsubmit="submitTicket(event)">
         <div class="form-group">
-          <label>Tu Nombre Completo</label>
+          <label for="empName">Tu Nombre Completo</label>
           <input type="text" id="empName" placeholder="Ej: Carlos Pérez" required />
         </div>
         <div class="form-group">
-          <label>Área o Departamento</label>
+          <label for="empArea">Área o Departamento</label>
           <select id="empArea" required>
             <option value="">Selecciona tu área...</option>
             <option value="Administración / Contabilidad">Administración / Contabilidad</option>
             <option value="Logística y Almacén">Logística y Almacén</option>
-            <option value="Ventas / Comercial">Ventas /
+            <option value="Ventas / Comercial">Ventas / Comercial</option>
+            <option value="Operaciones / Producción">Operaciones / Producción</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="empExt">Extensión o Teléfono (opcional)</label>
+          <input type="text" id="empExt" placeholder="Ej: Ext. 104 o 3001234567" />
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+          <button type="button" class="btn-outline" onclick="closeTicketModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Enviar Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SDK de Supabase y lógica de la aplicación -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
