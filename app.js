@@ -118,13 +118,19 @@ async function submitTicket(e) {
     return;
   }
 
-  // Enviar notificación por correo a Sistemas
+  // Enviar notificación por correo a Sistemas vía Cloudflare Function -> n8n
+  let mailSent = false;
   try {
-    await fetch('/api/notify-ticket', {
+    const notifyRes = await fetch('/api/notify-ticket', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
+    mailSent = notifyRes.ok;
+    if (!notifyRes.ok) {
+      const errData = await notifyRes.json().catch(() => ({}));
+      console.warn('Falló /api/notify-ticket:', errData);
+    }
   } catch (mailErr) {
     console.warn('Ticket guardado en Supabase, pero falló el envío de correo:', mailErr);
   }
@@ -136,7 +142,9 @@ async function submitTicket(e) {
   document.getElementById('empIssue').value = '';
 
   appendMessage(
-    `✅ Ticket registrado en la base de datos de Sistemas para ${name}. Un técnico revisará tu caso pronto.`,
+    mailSent
+      ? `✅ Ticket registrado en la base de datos de Sistemas para ${name} y notificación enviada.`
+      : `✅ Ticket registrado en la base de datos de Sistemas para ${name}, pero la notificación por correo quedó pendiente.`,
     'bot'
   );
   document.getElementById('escalationBar').style.display = 'none';
