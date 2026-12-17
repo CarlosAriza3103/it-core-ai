@@ -3,6 +3,13 @@ export async function onRequestPost(context) {
     const { request, env } = context;
     const { messages } = await request.json();
 
+    if (!env.GEMINI_API_KEY) {
+      return new Response(
+        JSON.stringify({ error: "Falta configurar GEMINI_API_KEY en Cloudflare" }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     // 1. Leer las reglas de la empresa desde Supabase (si existen)
     let systemRules =
       "Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Nunca pidas al empleado ejecutar comandos de administrador ni instalar software por su cuenta. Si no se resuelve tras tus pasos, indícale que presione el botón Enviar ticket a Sistemas.";
@@ -26,13 +33,13 @@ export async function onRequestPost(context) {
     }
 
     // 2. Formatear historial para Google Gemini
-    const contents = messages.map((m) => ({
+    const contents = (messages || []).map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     }));
 
     // 3. Llamar a Google Gemini usando la API Key secreta de Cloudflare
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`;
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${env.GEMINI_API_KEY}`;
 
     const geminiRes = await fetch(geminiUrl, {
       method: "POST",
