@@ -1,5 +1,5 @@
 // Configuración de Supabase (La Publishable key es segura con RLS activo)
-const SUPABASE_URL = 'https://dszuvjxxostyvpsfgen.supabase.co';
+const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co/rest/v1/'; 
 const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -7,7 +7,7 @@ let conversationHistory = [];
 
 /* ================= CHAT DE EMPLEADOS ================= */
 async function handleSendMessage(e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
   const input = document.getElementById('userInput');
   const text = input.value.trim();
   if (!text) return;
@@ -83,7 +83,7 @@ function closeTicketModal() {
 }
 
 async function submitTicket(e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
   const name = document.getElementById('empName').value.trim();
   const area = document.getElementById('empArea').value;
   const ext = document.getElementById('empExt').value.trim() || 'N/A';
@@ -124,7 +124,7 @@ async function submitTicket(e) {
 
 /* ================= PANEL ADMIN (SUPABASE AUTH + RLS) ================= */
 async function handleAdminLogin(e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
   const email = document.getElementById('adminEmail').value.trim();
   const password = document.getElementById('adminPass').value;
 
