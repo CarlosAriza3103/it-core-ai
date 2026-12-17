@@ -1,5 +1,5 @@
-// Configuración de Supabase (La Publishable key es segura con RLS activo)
-const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co/rest/v1/'; 
+// Configuración de Supabase (URL raíz del proyecto, sin /rest/v1 ni barra final)
+const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -131,6 +131,7 @@ async function handleAdminLogin(e) {
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
   if (error) {
+    console.error('Error al iniciar sesión en Supabase:', error);
     alert('Acceso denegado: Credenciales incorrectas o usuario no autorizado.');
     return;
   }
