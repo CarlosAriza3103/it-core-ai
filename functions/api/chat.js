@@ -24,34 +24,40 @@ export async function onRequestPost(context) {
       return new Response(
         JSON.stringify({
           reply:
-            "No entendí bien a qué te refieres con ese mensaje. ¿Qué inconveniente tienes hoy (computador, correo, red, impresora o alguna aplicación)?",
+            "No entendí bien a qué te refieres con ese mensaje. ¿Qué inconveniente tienes hoy (computador, correo, red, impresora, escritorio remoto o alguna aplicación)?",
           model: "local-guard",
         }),
         { headers: { "Content-Type": "application/json" } }
       );
     }
 
-    let systemRules =
-      "Eres el asistente de soporte técnico nivel 1 de la empresa. Responde siempre en español, de forma amable, clara y breve. " +
-      "REGLA DE PERMISOS (MUY IMPORTANTE): Los usuarios NO pueden abrir ni modificar la Configuración (Settings) del equipo o del sistema; eso es exclusivo del área de Sistemas. NUNCA le pidas al usuario abrir Configuración, cambiar ajustes del sistema, ejecutar comandos ni instalar software por su cuenta. " +
-      "REGLA DE AMBIGÜEDAD: Si el usuario envía una letra suelta, un saludo o un mensaje que no describe un problema concreto (por ejemplo 's', 'a' o 'hola'), NO des pasos de solución; solo pregúntale qué falla presenta y en qué equipo o programa ocurre. " +
-      "REGLA DE PASOS: Solo cuando describa un problema concreto, da COMO MÁXIMO 3 pasos sencillos que el usuario sí pueda hacer sin permisos especiales. Si el problema requiere entrar a Configuración o no se resuelve con esos pasos, indícale que presione el botón Enviar ticket a Sistemas.";
+    const fallbackRules =
+      "Eres IT-Core AI, el asistente de soporte técnico nivel 1 de la empresa. " +
+      "Responde siempre en español, de forma amable, conversacional, completa y sin usar asteriscos ** ni negritas. " +
+      "Da máximo 3 pasos cortos y claros cuando haya una falla concreta, y al final pregunta si funcionó o si necesita escalar enviando un ticket a Sistemas.";
+
+    let systemRules = fallbackRules;
 
     if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
-      const cfgRes = await fetch(
-        `${env.SUPABASE_URL}/rest/v1/ai_config?id=eq.1&select=system_rules`,
-        {
-          headers: {
-            apikey: env.SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
-          },
+      try {
+        const cfgRes = await fetch(
+          `${env.SUPABASE_URL}/rest/v1/ai_config?id=eq.1&select=system_rules`,
+          {
+            headers: {
+              apikey: env.SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+            },
+          }
+        );
+        if (cfgRes.ok) {
+          const cfgData = await cfgRes.json();
+          const dbRules = cfgData?.[0]?.system_rules?.trim();
+          if (dbRules) {
+            systemRules = dbRules;
+          }
         }
-      );
-      if (cfgRes.ok) {
-        const cfgData = await cfgRes.json();
-        if (cfgData?.[0]?.system_rules) {
-          systemRules = `${cfgData[0].system_rules} ${systemRules}`;
-        }
+      } catch (dbErr) {
+        console.warn("No se pudo leer ai_config, usando reglas de respaldo:", dbErr);
       }
     }
 
@@ -78,19 +84,26 @@ export async function onRequestPost(context) {
         body: JSON.stringify({
           system_instruction: { parts: [{ text: systemRules }] },
           contents,
-         generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 750,
-        },
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 1200,
+          },
         }),
       });
 
       const data = await geminiRes.json();
 
       if (geminiRes.ok) {
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        const replyText = parts
+          .filter((p) => typeof p.text === "string" && !p.thought)
+          .map((p) => p.text)
+          .join("")
+          .trim();
+
         const reply =
-          data.candidates?.[0]?.content?.parts?.[0]?.text ||
-          "No pude generar una respuesta. Por favor envía un ticket a Sistemas.";
+          replyText ||
+          "No pude generar una respuesta completa. Por favor envía un ticket a Sistemas.";
 
         return new Response(JSON.stringify({ reply, model }), {
           headers: { "Content-Type": "application/json" },
