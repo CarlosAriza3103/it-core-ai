@@ -3,63 +3,67 @@ export async function onRequestPost(context) {
     const { request, env } = context;
     const ticket = await request.json();
 
-    if (!env.RESEND_API_KEY || !env.IT_NOTIFY_EMAIL) {
+    if (!env.N8N_WEBHOOK_URL) {
       return new Response(
         JSON.stringify({
-          error: "Falta configurar RESEND_API_KEY o IT_NOTIFY_EMAIL en Cloudflare",
+          error: "Falta configurar N8N_WEBHOOK_URL en Cloudflare",
         }),
         { status: 500, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    const subject = `[IT-Core AI] Ticket ${ticket.priority || "Media"} - ${ticket.employee_name || "Empleado"} (${ticket.area || "Sin área"})`;
+    const payload = {
+      employee_name: ticket.employee_name || "Empleado",
+      area: ticket.area || "Sin área",
+      extension: ticket.extension || "N/A",
+      priority: ticket.priority || "Media",
+      status: ticket.status || "Pendiente",
+      diagnosis: ticket.diagnosis || "Sin detalle",
+      notify_to: "auxisistemas@steckerlaceros.com",
+      reply_to:
+        ticket.extension && ticket.extension.includes("@")
+          ? ticket.extension
+          : null,
+      source: "it-core-ai",
+    };
 
-    const textBody = [
-      "Se ha registrado un nuevo ticket en IT-Core AI",
-      "--------------------------------------------------",
-      `Empleado: ${ticket.employee_name || "N/A"}`,
-      `Área: ${ticket.area || "N/A"}`,
-      `Correo del empleado: ${ticket.extension || "N/A"}`,
-      `Prioridad: ${ticket.priority || "Media"}`,
-      `Estado: ${ticket.status || "Pendiente"}`,
-      "",
-      "Resumen y Diagnóstico IA:",
-      ticket.diagnosis || "Sin detalle",
-      "--------------------------------------------------",
-      "Revisa y gestiona este ticket en tu panel /admin.",
-    ].join("\n");
-
-    const resendRes = await fetch("https://api.resend.com/emails", {
+    const n8nRes = await fetch(env.N8N_WEBHOOK_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
       },
-      body: JSON.stringify({
-        from: env.NOTIFY_FROM_EMAIL || "IT-Core AI <onboarding@resend.dev>",
-        to: [env.IT_NOTIFY_EMAIL],
-        reply_to: ticket.extension && ticket.extension.includes("@") ? ticket.extension : undefined,
-        subject,
-        text: textBody,
-      }),
+      body: JSON.stringify(payload),
     });
 
-    const data = await resendRes.json();
+    const rawText = await n8nRes.text();
+    let data = {};
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      data = { raw: rawText };
+    }
 
-    if (!resendRes.ok) {
+    if (!n8nRes.ok) {
       return new Response(
-        JSON.stringify({ error: data.message || "Error enviando correo con Resend" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        JSON.stringify({
+          error: data.message || data.error || "Error enviando ticket a n8n",
+          detail: data,
+        }),
+        { status: 502, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    return new Response(JSON.stringify({ ok: true, id: data.id }), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        id: data.executionId || data.id || null,
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ error: err.message || "Error interno" }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
 }
