@@ -73,7 +73,7 @@ function resetChat() {
   document.getElementById('escalationBar').style.display = 'none';
 }
 
-/* ================= CREACIÓN DE TICKETS (SUPABASE) ================= */
+/* ================= CREACIÓN DE TICKETS (SUPABASE + CORREO) ================= */
 function openTicketModal() {
   document.getElementById('ticketModal').classList.add('open');
 }
@@ -102,20 +102,31 @@ async function submitTicket(e) {
     summary.toLowerCase().includes('servidor') ||
     summary.toLowerCase().includes('stawikon');
 
-  const { error } = await supabaseClient.from('tickets').insert([
-    {
-      employee_name: name,
-      area: area,
-      extension: email, // Se guarda el correo en la columna existente
-      diagnosis: summary,
-      priority: isUrgent ? 'Alta' : 'Media',
-      status: 'Pendiente'
-    }
-  ]);
+  const payload = {
+    employee_name: name,
+    area: area,
+    extension: email, // Se guarda el correo en la columna existente
+    diagnosis: summary,
+    priority: isUrgent ? 'Alta' : 'Media',
+    status: 'Pendiente'
+  };
+
+  const { error } = await supabaseClient.from('tickets').insert([payload]);
 
   if (error) {
     alert('Error al guardar el ticket: ' + error.message);
     return;
+  }
+
+  // Enviar notificación por correo a Sistemas
+  try {
+    await fetch('/api/notify-ticket', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (mailErr) {
+    console.warn('Ticket guardado en Supabase, pero falló el envío de correo:', mailErr);
   }
 
   closeTicketModal();
