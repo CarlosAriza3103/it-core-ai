@@ -37,7 +37,7 @@
         <input type="password" id="password" placeholder="Tu contraseña" required autocomplete="current-password" />
       </div>
       <div class="actions">
-        <button type="submit" class="btn-primary">Entrar</button>
+        <button type="submit" class="btn-primary" id="loginBtn">Entrar</button>
         <button type="button" class="btn-ghost" id="openRequestBtn">Solicitar creación de usuario por correo</button>
       </div>
     </form>
@@ -82,100 +82,116 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
-    const N8N_ACCESS_WEBHOOK = 'https://carlos304.app.n8n.cloud/webhook/it-core-access';
-    const INTERNAL_DOMAIN = 'usuarios.itcore.internal';
+    (() => {
+      const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
+      const N8N_ACCESS_WEBHOOK = 'https://carlos304.app.n8n.cloud/webhook/it-core-access';
+      const INTERNAL_DOMAIN = 'usuarios.itcore.internal';
 
-    let sb = null;
-    try {
-      if (window.supabase && SUPABASE_URL.startsWith('http')) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (err) {
-      console.error('Supabase init error:', err);
-    }
-
-    const normalizeUser = (u) => u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
-
-    const modal = document.getElementById('requestModal');
-    const openBtn = document.getElementById('openRequestBtn');
-    const closeBtn = document.getElementById('closeRequestBtn');
-
-    openBtn.addEventListener('click', () => modal.classList.add('open'));
-    closeBtn.addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('open');
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById('loginMsg');
-      if (!sb) {
-        msg.textContent = 'Configura SUPABASE_URL y SUPABASE_ANON_KEY en login.html.';
-        return;
-      }
-
-      msg.textContent = 'Validando credenciales...';
-      const user = normalizeUser(document.getElementById('username').value);
-      const password = document.getElementById('password').value;
-      const syntheticEmail = `${user}@${INTERNAL_DOMAIN}`;
-
-      const { data, error } = await sb.auth.signInWithPassword({ email: syntheticEmail, password });
-      if (error) {
-        msg.textContent = 'Usuario o contraseña incorrectos.';
-        return;
-      }
-
-      const { data: profile } = await sb
-        .from('profiles')
-        .select('role, active')
-        .eq('id', data.user.id)
-        .single();
-
-      if (!profile || !profile.active) {
-        await sb.auth.signOut();
-        msg.textContent = 'Tu usuario aún no está habilitado por Sistemas.';
-        return;
-      }
-
-      window.location.href = profile.role === 'admin' ? 'admin.html' : 'index.html';
-    });
-
-    document.getElementById('requestForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const reqMsg = document.getElementById('reqMsg');
-      reqMsg.textContent = 'Enviando solicitud...';
-
-      const payload = {
-        full_name: document.getElementById('reqName').value.trim(),
-        requested_username: normalizeUser(document.getElementById('reqUser').value),
-        area: document.getElementById('reqArea').value,
-        requested_password_hint: document.getElementById('reqPass').value,
-        created_at: new Date().toISOString()
-      };
-
-      if (sb) {
-        const { error: dbErr } = await sb.from('access_requests').insert(payload);
-        if (dbErr) {
-          reqMsg.textContent = 'No se pudo registrar en Supabase; intentando enviar a n8n...';
-        }
-      }
-
+      let sb = null;
       try {
-        const res = await fetch(N8N_ACCESS_WEBHOOK, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu usuario y contraseña.';
-        e.target.reset();
+        if (window.supabase && SUPABASE_URL.startsWith('http')) {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
       } catch (err) {
-        console.error('Webhook error:', err);
-        reqMsg.textContent = 'Error enviando a n8n. Verifica que el workflow esté activo.';
+        console.error('Supabase init error:', err);
       }
-    });
+
+      const normalizeUser = (u) => u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+
+      const modal = document.getElementById('requestModal');
+      const openBtn = document.getElementById('openRequestBtn');
+      const closeBtn = document.getElementById('closeRequestBtn');
+
+      openBtn.addEventListener('click', () => modal.classList.add('open'));
+      closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('loginMsg');
+        const btn = document.getElementById('loginBtn');
+
+        if (!sb) {
+          msg.textContent = 'Configura SUPABASE_URL y SUPABASE_ANON_KEY en login.html.';
+          return;
+        }
+
+        btn.disabled = true;
+        msg.textContent = 'Validando credenciales...';
+
+        try {
+          const user = normalizeUser(document.getElementById('username').value);
+          const password = document.getElementById('password').value;
+          const syntheticEmail = `${user}@${INTERNAL_DOMAIN}`;
+
+          const { data, error } = await sb.auth.signInWithPassword({ email: syntheticEmail, password });
+          if (error || !data?.user) {
+            msg.textContent = 'Usuario o contraseña incorrectos.';
+            return;
+          }
+
+          const { data: profile, error: profileErr } = await sb
+            .from('profiles')
+            .select('role, active')
+            .eq('id', data.user.id)
+            .maybeSingle();
+
+          if (profileErr) {
+            console.error('Profile query error:', profileErr);
+            msg.textContent = `Error consultando perfil (${profileErr.message}).`;
+            return;
+          }
+
+          if (!profile || !profile.active) {
+            await sb.auth.signOut();
+            msg.textContent = 'Tu usuario aún no está habilitado por Sistemas.';
+            return;
+          }
+
+          window.location.replace(profile.role === 'admin' ? 'admin.html' : 'index.html');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('requestForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const reqMsg = document.getElementById('reqMsg');
+        reqMsg.textContent = 'Enviando solicitud...';
+
+        const payload = {
+          full_name: document.getElementById('reqName').value.trim(),
+          requested_username: normalizeUser(document.getElementById('reqUser').value),
+          area: document.getElementById('reqArea').value,
+          requested_password_hint: document.getElementById('reqPass').value,
+          created_at: new Date().toISOString()
+        };
+
+        if (sb) {
+          const { error: dbErr } = await sb.from('access_requests').insert(payload);
+          if (dbErr) {
+            reqMsg.textContent = 'No se pudo registrar en Supabase; intentando enviar a n8n...';
+          }
+        }
+
+        try {
+          const res = await fetch(N8N_ACCESS_WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu usuario y contraseña.';
+          e.target.reset();
+        } catch (err) {
+          console.error('Webhook error:', err);
+          reqMsg.textContent = 'Error enviando a n8n. Verifica que el workflow esté activo.';
+        }
+      });
+    })();
   </script>
 </body>
 </html>
