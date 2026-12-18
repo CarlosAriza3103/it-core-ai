@@ -24,16 +24,31 @@ body {
   color: var(--text-main);
   line-height: 1.6;
   background-image: radial-gradient(circle at 90% 10%, rgba(0, 71, 204, 0.06) 0%, transparent 45%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Navbar minimalista */
+/* Navbar */
 .navbar {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.navbar-inner {
   max-width: 1150px;
+  width: 100%;
   margin: 0 auto;
-  padding: 1.25rem 1.5rem;
+  padding: 1.15rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 }
 
 .brand {
@@ -41,9 +56,10 @@ body {
   font-size: 1.25rem;
   color: var(--text-main);
   text-decoration: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .brand span {
@@ -52,8 +68,9 @@ body {
 
 .nav-links {
   display: flex;
-  gap: 1.75rem;
+  gap: 1.25rem;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .nav-links a {
@@ -62,6 +79,7 @@ body {
   font-size: 0.92rem;
   font-weight: 500;
   transition: color 0.2s;
+  white-space: nowrap;
 }
 
 .nav-links a.active,
@@ -82,21 +100,74 @@ body {
   font-weight: 600 !important;
 }
 
-/* Contenedor principal */
-.container {
+/* Contenedores */
+.container,
+.wrap {
   max-width: 1150px;
+  width: 100%;
   margin: 0 auto;
-  padding: 1rem 1.5rem 3rem;
+  padding: 0 1.5rem;
 }
 
-/* Sección Hero + Chat */
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 2.5rem;
+.container {
+  padding-top: 1rem;
+  padding-bottom: 3rem;
+}
+
+.admin-main {
+  flex: 1;
+  padding: 2.25rem 0 3.5rem;
+}
+
+/* Botones */
+.btn-primary {
+  background-color: var(--primary-blue);
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem 1.4rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
   align-items: center;
-  margin-top: 1rem;
-  margin-bottom: 3.5rem;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background 0.2s, transform 0.1s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background: #ffffff;
+  color: var(--text-main);
+  border: 1px solid var(--border-light);
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.btn-outline:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+}
+
+.btn-sm {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.82rem;
 }
 
 .badge-top {
@@ -105,8 +176,18 @@ body {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 0.75rem;
+  color: var(--primary-blue);
+  margin-bottom: 0.5rem;
+}
+
+/* Hero + Chat (index.html) */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 2.5rem;
+  align-items: center;
+  margin-top: 1rem;
+  margin-bottom: 3.5rem;
 }
 
 .hero-text h1 {
@@ -128,45 +209,6 @@ body {
   max-width: 480px;
 }
 
-.btn-primary {
-  background-color: var(--primary-blue);
-  color: #ffffff;
-  border: none;
-  padding: 0.85rem 1.5rem;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: background 0.2s, transform 0.1s;
-  text-decoration: none;
-}
-
-.btn-primary:hover {
-  background-color: var(--primary-hover);
-  transform: translateY(-1px);
-}
-
-.btn-outline {
-  background: #ffffff;
-  color: var(--text-main);
-  border: 1px solid var(--border-light);
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-outline:hover {
-  border-color: var(--primary-blue);
-  color: var(--primary-blue);
-}
-
-/* Imagen del hero */
 .hero-img {
   display: block;
   width: 100%;
@@ -175,7 +217,6 @@ body {
   margin-top: 1.75rem;
 }
 
-/* Caja de Asistente IA */
 .chat-card {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
@@ -269,14 +310,12 @@ body {
   padding: 0.75rem 1rem;
   font-size: 0.92rem;
   outline: none;
-  transition: border-color 0.2s;
 }
 
 .chat-input-area input:focus {
   border-color: var(--primary-blue);
 }
 
-/* Títulos de sección */
 .section-title {
   font-size: 1.9rem;
   line-height: 1.2;
@@ -290,7 +329,6 @@ body {
   margin-bottom: 1.5rem;
 }
 
-/* Tarjetas de Diagnóstico Rápido */
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -304,16 +342,13 @@ body {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-card);
-  cursor: pointer;
   transition: transform 0.2s, border-color 0.2s;
 }
 
 .feature-card:hover {
-  transform: translateY(-3px);
   border-color: var(--primary-blue);
 }
 
-/* Imagen dentro de la tarjeta */
 .card-img {
   height: 170px;
   display: flex;
@@ -328,33 +363,6 @@ body {
   object-fit: contain;
 }
 
-/* (Se conserva por si usas iconos en el panel admin) */
-.icon-box {
-  width: 42px;
-  height: 42px;
-  background: var(--primary-soft);
-  color: var(--primary-blue);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
-}
-
-.feature-card h3 {
-  font-size: 1.05rem;
-  margin-bottom: 0.4rem;
-  color: var(--text-main);
-}
-
-.feature-card p {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-}
-
-/* Cómo funciona */
 .how-section {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -384,16 +392,6 @@ body {
   align-items: flex-start;
 }
 
-.how-steps h3 {
-  font-size: 1.05rem;
-  margin-bottom: 0.2rem;
-}
-
-.how-steps p {
-  font-size: 0.92rem;
-  color: var(--text-muted);
-}
-
 .step-n {
   flex: 0 0 38px;
   height: 38px;
@@ -406,7 +404,6 @@ body {
   font-weight: 800;
 }
 
-/* Equipo de Sistemas */
 .team-section {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
@@ -428,7 +425,6 @@ body {
   margin: 0 auto;
 }
 
-/* Banner Azul Inferior con fondo tecnológico */
 .stats-banner {
   background:
     linear-gradient(135deg, rgba(0, 53, 153, 0.82) 0%, rgba(0, 71, 204, 0.62) 100%),
@@ -471,7 +467,7 @@ body {
   opacity: 0.88;
 }
 
-/* Modal para generar ticket */
+/* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -519,8 +515,8 @@ body {
 
 /* Panel Admin */
 .admin-login-box {
-  max-width: 400px;
-  margin: 4rem auto;
+  max-width: 420px;
+  margin: 3.5rem auto;
   background: #ffffff;
   padding: 2rem;
   border-radius: var(--radius-lg);
@@ -528,39 +524,91 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.admin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-head h2 {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  color: var(--text-main);
+}
+
+.rules-panel {
+  margin-bottom: 1.75rem;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
 .ticket-table {
   width: 100%;
+  min-width: 780px;
   border-collapse: collapse;
-  background: #ffffff;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
 }
 
 .ticket-table th,
 .ticket-table td {
-  padding: 1rem;
+  padding: 1rem 1.1rem;
   text-align: left;
   border-bottom: 1px solid var(--border-light);
   font-size: 0.9rem;
+  vertical-align: top;
 }
 
 .ticket-table th {
   background: #f1f5f9;
   font-weight: 700;
   color: var(--text-main);
+  white-space: nowrap;
+}
+
+.ticket-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .badge-priority {
+  display: inline-block;
   padding: 0.25rem 0.65rem;
   border-radius: 99px;
   font-size: 0.78rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.prio-alta { background: #fee2e2; color: #b91c1c; }
-.prio-media { background: #fef3c7; color: #b45309; }
-.prio-baja { background: #dcfce7; color: #15803d; }
+.prio-alta { background-color: #fee2e2; color: #b91c1c; }
+.prio-media { background-color: #fef3c7; color: #b45309; }
+.prio-baja { background-color: #dcfce7; color: #15803d; }
+
+/* Footer */
+.footer {
+  width: 100%;
+  border-top: 1px solid var(--border-light);
+  background: #ffffff;
+}
+
+.footer-inner {
+  max-width: 1150px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+}
+
+.footer-bottom {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 
 @media (max-width: 900px) {
   .hero-grid, .quick-grid, .stats-banner, .how-section, .team-section {
@@ -571,5 +619,8 @@ body {
   }
   .team-section {
     padding: 1.5rem;
+  }
+  .nav-hide-mobile {
+    display: none;
   }
 }
