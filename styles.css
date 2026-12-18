@@ -635,3 +635,69 @@ body {
     display: none;
   }
 }
+
+@media (max-width: 768px) {
+  .navbar {
+    position: static; /* deja de ocupar espacio fijo pegado arriba en móvil */
+  }
+
+  .navbar,
+  .navbar-inner {
+    padding: 0.75rem 1rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .brand {
+    font-size: 1rem;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 0.35rem;
+  }
+
+  .nav-links {
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+  }
+
+  .nav-links a {
+    font-size: 0.78rem;
+  }
+
+  /* Oculta el enlace secundario en móvil para dejar solo Mesa de Ayuda + Acceso Sistemas */
+  .nav-links a[href="#diagnosticos"] {
+    display: none;
+  }
+
+  .btn-admin-link {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  /* Evita que "Asistente Virtual IT-Core" se parta y que el botón "Enviar" se corte */
+  .chat-header {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .chat-status {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .chat-input-area {
+    padding: 0.65rem 0.75rem;
+    gap: 0.45rem;
+  }
+
+  .chat-input-area input {
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .chat-input-area .btn-primary {
+    padding: 0.6rem 0.85rem;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+}
