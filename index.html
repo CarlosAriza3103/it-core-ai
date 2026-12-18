@@ -1,4 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT-Core AI | Soporte Técnico Inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
 
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.5">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8M12 17v4" />
+      </svg>
+      IT-Core <span>AI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Mesa de Ayuda</a>
+      <a href="#diagnosticos">Diagnóstico Rápido</a>
+      <a href="admin.html" class="btn-admin-link">Acceso Sistemas</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero + Asistente Virtual -->
+    <section class="hero-grid">
+      <div class="hero-text">
+        <span class="badge-top">SOPORTE TÉCNICO CORPORATIVO</span>
+        <h1>Resolvemos tus fallas técnicas que <span>impulsan</span> tu trabajo.</h1>
+        <p>Describe el inconveniente con tu equipo, correo o red. Nuestro asistente con IA te guiará paso a paso al instante o generará un ticket prioritario para Sistemas.</p>
+        <button type="button" class="btn-primary" onclick="document.getElementById('userInput').focus()">
+          Iniciar diagnóstico ahora &rarr;
+        </button>
       </div>
 
       <!-- Ventana de Chat -->
@@ -124,6 +160,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-
-
-
