@@ -2,8 +2,45 @@
 const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+window.sb = supabaseClient;
 
 let conversationHistory = [];
+
+/* ================= SESIÓN / NAVEGACIÓN ================= */
+async function handleLogout() {
+  try {
+    await supabaseClient.auth.signOut();
+  } finally {
+    window.location.href = 'login.html';
+  }
+}
+
+async function guardIndexSession() {
+  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+  if (sessionError || !sessionData?.session) {
+    window.location.replace('login.html');
+    return;
+  }
+
+  const user = sessionData.session.user;
+  const { data: profile, error: profileError } = await supabaseClient
+    .from('profiles')
+    .select('role, active, full_name, username')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileError || !profile || profile.active !== true) {
+    await supabaseClient.auth.signOut();
+    window.location.replace('login.html');
+    return;
+  }
+
+  // Ocultar "Acceso Sistemas" si no es admin
+  const adminLink = document.querySelector('.btn-admin-link');
+  if (adminLink && profile.role !== 'admin') {
+    adminLink.style.display = 'none';
+  }
+}
 
 /* ================= CHAT DE EMPLEADOS ================= */
 async function handleSendMessage(e) {
@@ -192,7 +229,7 @@ async function loadAiRules() {
     .from('ai_config')
     .select('system_rules')
     .eq('id', 1)
-    .single();
+    .maybeSingle();
   if (data) {
     document.getElementById('aiRulesText').value = data.system_rules;
   }
@@ -263,10 +300,15 @@ async function markResolved(id) {
   if (!error) loadAdminTickets();
 }
 
-// Mantener sesión activa si el admin recarga admin.html
+// Mantener sesión activa según la vista
 window.addEventListener('DOMContentLoaded', async () => {
   if (document.getElementById('loginSection')) {
     const { data } = await supabaseClient.auth.getSession();
     if (data.session) showAdminDashboard();
+    return;
+  }
+
+  if (document.getElementById('chatMessages')) {
+    await guardIndexSession();
   }
 });
