@@ -38,6 +38,17 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
+  padding: 1.15rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Si la página usa .navbar-inner (como admin.html), centra y reparte ahí */
+.navbar:has(.navbar-inner) {
+  display: block;
+  padding: 0;
 }
 
 .navbar-inner {
