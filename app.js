@@ -82,10 +82,13 @@ async function guardIndexSession() {
     return;
   }
 
-  // Ocultar "Acceso Sistemas" si no es admin
+  // Mostrar "Salir" y controlar "Acceso Sistemas" según el rol
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) logoutBtn.style.display = 'inline-block';
+
   const adminLink = document.querySelector('.btn-admin-link');
-  if (adminLink && profile.role !== 'admin') {
-    adminLink.style.display = 'none';
+  if (adminLink) {
+    adminLink.style.display = profile.role === 'admin' ? 'inline-block' : 'none';
   }
 }
 
