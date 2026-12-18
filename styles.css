@@ -1,49 +1,57 @@
+
 :root {
-  --bg-page: #f8fafc;
+  --bg-page: #f7f9fc;
   --bg-card: #ffffff;
-  --primary-blue: #0047cc;
-  --primary-hover: #003599;
-  --primary-soft: #eef4ff;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --border-light: #e2e8f0;
-  --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
-  --radius-lg: 16px;
-  --radius-md: 12px;
+  --primary-blue: #0755d9;
+  --primary-hover: #0344b5;
+  --primary-soft: #edf3ff;
+  --text-main: #101828;
+  --text-muted: #66768a;
+  --border-light: #e3e9f1;
+  --shadow-card: 0 5px 18px rgba(15, 35, 65, 0.055);
+  --radius-lg: 15px;
+  --radius-md: 11px;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 body {
-  background-color: var(--bg-page);
+  background:
+    radial-gradient(circle at 90% 12%, rgba(32, 105, 225, 0.055), transparent 32%),
+    var(--bg-page);
   color: var(--text-main);
   line-height: 1.6;
-  background-image: radial-gradient(circle at 90% 10%, rgba(0, 71, 204, 0.06) 0%, transparent 45%);
+  min-height: 100vh;
 }
 
-/* Navbar minimalista */
+/* ==============================
+   NAVEGACIÓN
+============================== */
+
 .navbar {
-  max-width: 1150px;
+  max-width: 1050px;
   margin: 0 auto;
-  padding: 1.25rem 1.5rem;
+  padding: 23px 8px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 20px;
 }
 
 .brand {
   font-weight: 800;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   color: var(--text-main);
   text-decoration: none;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .brand span {
@@ -52,69 +60,71 @@ body {
 
 .nav-links {
   display: flex;
-  gap: 1.75rem;
+  gap: 25px;
   align-items: center;
 }
 
 .nav-links a {
   text-decoration: none;
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 500;
-  transition: color 0.2s;
+  transition: 0.2s;
 }
 
-.nav-links a.active,
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.active {
   color: var(--primary-blue);
 }
 
 .nav-links a.active {
   border-bottom: 2px solid var(--primary-blue);
-  padding-bottom: 3px;
+  padding-bottom: 5px;
 }
 
 .btn-admin-link {
-  background: var(--primary-soft);
   color: var(--primary-blue) !important;
-  padding: 0.45rem 0.9rem;
-  border-radius: 8px;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
 }
 
-/* Contenedor principal */
+/* ==============================
+   CONTENEDOR
+============================== */
+
 .container {
-  max-width: 1150px;
+  max-width: 1050px;
   margin: 0 auto;
-  padding: 1rem 1.5rem 3rem;
+  padding: 25px 8px 35px;
 }
 
-/* Sección Hero + Chat */
+/* ==============================
+   HERO PRINCIPAL
+============================== */
+
 .hero-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 2.5rem;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 35px;
   align-items: center;
-  margin-top: 1rem;
-  margin-bottom: 2.5rem;
+  margin: 5px 0 35px;
 }
 
 .badge-top {
   display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  color: #65758a;
+  margin-bottom: 12px;
 }
 
 .hero-text h1 {
-  font-size: 2.75rem;
-  line-height: 1.15;
+  font-size: clamp(2rem, 3.1vw, 2.55rem);
+  line-height: 1.16;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 1rem;
+  letter-spacing: -1.4px;
+  margin-bottom: 16px;
+  color: #111827;
 }
 
 .hero-text h1 span {
@@ -123,42 +133,49 @@ body {
 
 .hero-text p {
   color: var(--text-muted);
-  font-size: 1.05rem;
-  margin-bottom: 1.75rem;
-  max-width: 480px;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  margin-bottom: 24px;
+  max-width: 460px;
 }
 
+/* ==============================
+   BOTONES
+============================== */
+
 .btn-primary {
-  background-color: var(--primary-blue);
-  color: #ffffff;
+  background: var(--primary-blue);
+  color: #fff;
   border: none;
-  padding: 0.85rem 1.5rem;
+  padding: 12px 21px;
   border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  transition: background 0.2s, transform 0.1s;
+  justify-content: center;
+  gap: 8px;
   text-decoration: none;
+  transition: 0.2s ease;
 }
 
 .btn-primary:hover {
-  background-color: var(--primary-hover);
+  background: var(--primary-hover);
+  box-shadow: 0 5px 14px rgba(7, 85, 217, 0.2);
   transform: translateY(-1px);
 }
 
 .btn-outline {
-  background: #ffffff;
+  background: #fff;
   color: var(--text-main);
   border: 1px solid var(--border-light);
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: 0.2s;
 }
 
 .btn-outline:hover {
@@ -166,33 +183,38 @@ body {
   color: var(--primary-blue);
 }
 
-/* Caja de Asistente IA */
+/* ==============================
+   ASISTENTE VIRTUAL
+============================== */
+
 .chat-card {
-  background: var(--bg-card);
+  background: #fff;
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  border: 1px solid var(--border-light);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: 460px;
+  height: 415px;
+  min-width: 0;
 }
 
 .chat-header {
-  padding: 1rem 1.25rem;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--border-light);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #ffffff;
+  background: #fff;
+  min-height: 54px;
 }
 
 .chat-status {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 10px;
+  font-size: 0.88rem;
   font-weight: 700;
-  font-size: 0.95rem;
 }
 
 .status-dot {
@@ -200,170 +222,194 @@ body {
   height: 9px;
   background: #10b981;
   border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.09);
 }
 
 .chat-messages {
   flex: 1;
-  padding: 1.25rem;
+  padding: 18px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  background: #fcfdff;
+  gap: 13px;
+  background: #fff;
 }
 
 .msg {
-  max-width: 85%;
-  padding: 0.8rem 1rem;
-  border-radius: 12px;
-  font-size: 0.92rem;
+  max-width: 90%;
+  padding: 11px 14px;
+  border-radius: 11px;
+  font-size: 0.86rem;
   line-height: 1.5;
 }
 
 .msg.bot {
-  background: var(--primary-soft);
-  color: var(--text-main);
+  background: #eff4ff;
+  color: #182438;
   align-self: flex-start;
   border-bottom-left-radius: 4px;
 }
 
 .msg.user {
   background: var(--primary-blue);
-  color: #ffffff;
+  color: #fff;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
 }
 
 .chat-escalation-bar {
-  padding: 0.6rem 1.25rem;
+  padding: 10px 14px;
   background: #fffbeb;
   border-top: 1px solid #fde68a;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.82rem;
+  gap: 10px;
+  font-size: 0.78rem;
   color: #92400e;
 }
 
 .chat-input-area {
-  padding: 0.85rem;
+  padding: 12px;
   border-top: 1px solid var(--border-light);
   display: flex;
-  gap: 0.6rem;
-  background: #ffffff;
+  gap: 9px;
+  background: #fff;
 }
 
 .chat-input-area input {
   flex: 1;
+  min-width: 0;
   border: 1px solid var(--border-light);
   border-radius: 10px;
-  padding: 0.75rem 1rem;
-  font-size: 0.92rem;
+  padding: 11px 14px;
+  font-size: 0.84rem;
   outline: none;
-  transition: border-color 0.2s;
+  transition: 0.2s;
 }
 
 .chat-input-area input:focus {
   border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(7, 85, 217, 0.07);
 }
 
-/* Tarjetas de Diagnóstico Rápido (Igual a las 3 tarjetas blancas de tu imagen) */
+.chat-input-area .btn-primary {
+  padding: 10px 20px;
+}
+
+/* ==============================
+   TARJETAS DE SERVICIOS
+============================== */
+
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 1.75rem;
+  gap: 17px;
+  margin-bottom: 25px;
 }
 
 .feature-card {
-  background: var(--bg-card);
-  padding: 1.5rem;
+  background: #fff;
+  padding: 20px 21px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-card);
   cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .feature-card:hover {
   transform: translateY(-3px);
-  border-color: var(--primary-blue);
+  border-color: #b7cdf8;
+  box-shadow: 0 9px 22px rgba(15, 35, 65, 0.09);
 }
 
 .icon-box {
-  width: 42px;
-  height: 42px;
-  background: var(--primary-soft);
+  width: 40px;
+  height: 40px;
+  background: #eff4ff;
   color: var(--primary-blue);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
   font-size: 1.2rem;
-  margin-bottom: 1rem;
+  margin-bottom: 13px;
 }
 
 .feature-card h3 {
-  font-size: 1.05rem;
-  margin-bottom: 0.4rem;
-  color: var(--text-main);
+  font-size: 0.96rem;
+  margin-bottom: 5px;
+  font-weight: 700;
+  color: #172033;
 }
 
 .feature-card p {
-  font-size: 0.88rem;
+  font-size: 0.81rem;
+  line-height: 1.6;
   color: var(--text-muted);
 }
 
-/* Banner Azul Inferior (Igual al bloque azul de métricas de tu imagen) */
+/* ==============================
+   ESTADÍSTICAS
+============================== */
+
 .stats-banner {
-  background: linear-gradient(135deg, #0047cc 0%, #003599 100%);
-  color: #ffffff;
-  border-radius: var(--radius-lg);
-  padding: 1.75rem 2.5rem;
+  background: linear-gradient(110deg, #0755d9 0%, #063caa 100%);
+  color: #fff;
+  border-radius: 15px;
+  padding: 22px 30px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  box-shadow: 0 12px 25px rgba(0, 71, 204, 0.22);
+  gap: 20px;
+  box-shadow: 0 9px 22px rgba(7, 85, 217, 0.17);
 }
 
 .stat-item {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 13px;
+  min-width: 0;
 }
 
 .stat-icon {
-  width: 46px;
-  height: 46px;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
 .stat-info h4 {
-  font-size: 1.65rem;
+  font-size: 1.45rem;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.2;
 }
 
 .stat-info span {
-  font-size: 0.85rem;
-  opacity: 0.88;
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  opacity: 0.95;
 }
 
-/* Modal para generar ticket */
+/* ==============================
+   MODAL DE TICKETS
+============================== */
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(3px);
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 16px;
   z-index: 50;
 }
 
@@ -372,85 +418,293 @@ body {
 }
 
 .modal-card {
-  background: #ffffff;
+  background: #fff;
   width: 100%;
   max-width: 480px;
-  border-radius: var(--radius-lg);
-  padding: 1.75rem;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 17px;
+  padding: 26px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+}
+
+.modal-card h2 {
+  font-size: 1.35rem;
+  letter-spacing: -0.5px;
 }
 
 .form-group {
-  margin-bottom: 1rem;
+  margin-bottom: 15px;
 }
 
 .form-group label {
   display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-bottom: 0.35rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #344054;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 0.7rem 0.9rem;
+  padding: 11px 12px;
   border: 1px solid var(--border-light);
-  border-radius: 8px;
-  font-size: 0.92rem;
+  border-radius: 9px;
+  font-size: 0.87rem;
+  color: var(--text-main);
+  background: #fff;
+  outline: none;
+  transition: 0.2s;
 }
 
-/* Panel Admin */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(7, 85, 217, 0.07);
+}
+
+/* ==============================
+   PANEL ADMINISTRATIVO
+============================== */
+
 .admin-login-box {
-  max-width: 400px;
-  margin: 4rem auto;
-  background: #ffffff;
-  padding: 2rem;
-  border-radius: var(--radius-lg);
+  max-width: 420px;
+  margin: 45px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-card);
 }
+
+.admin-login-box h2 {
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+#dashboardSection h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.5px;
+}
+
+#rulesPanel {
+  cursor: default;
+  margin-bottom: 25px;
+}
+
+#rulesPanel h3 {
+  font-size: 1rem;
+}
+
+#rulesPanel p {
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+#rulesPanel textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 9px;
+  resize: vertical;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* ==============================
+   TABLA DE TICKETS
+============================== */
 
 .ticket-table {
   width: 100%;
   border-collapse: collapse;
-  background: #ffffff;
-  border-radius: var(--radius-lg);
+  background: #fff;
+  border-radius: 13px;
   overflow: hidden;
   box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-light);
 }
 
 .ticket-table th,
 .ticket-table td {
-  padding: 1rem;
+  padding: 14px 15px;
   text-align: left;
   border-bottom: 1px solid var(--border-light);
-  font-size: 0.9rem;
+  font-size: 0.83rem;
 }
 
 .ticket-table th {
   background: #f1f5f9;
   font-weight: 700;
-  color: var(--text-main);
+  color: #344054;
+  white-space: nowrap;
+}
+
+.ticket-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ticket-table tbody tr:hover {
+  background: #f8faff;
 }
 
 .badge-priority {
-  padding: 0.25rem 0.65rem;
-  border-radius: 99px;
-  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 30px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
-.prio-alta { background: #fee2e2; color: #b91c1c; }
-.prio-media { background: #fef3c7; color: #b45309; }
-.prio-baja { background: #dcfce7; color: #15803d; }
+.prio-alta {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.prio-media {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.prio-baja {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* ==============================
+   RESPONSIVE - TABLETS
+============================== */
 
 @media (max-width: 900px) {
-  .hero-grid, .quick-grid, .stats-banner {
-    grid-template-columns: 1fr;
+  .navbar,
+  .container {
+    padding-left: 22px;
+    padding-right: 22px;
   }
+
+  .hero-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+
   .hero-text h1 {
-    font-size: 2.1rem;
+    font-size: 2rem;
+  }
+
+  .chat-card {
+    height: 400px;
+  }
+
+  .stats-banner {
+    padding: 20px;
+    gap: 12px;
+  }
+
+  .stat-info h4 {
+    font-size: 1.25rem;
+  }
+}
+
+/* ==============================
+   RESPONSIVE - MÓVILES
+============================== */
+
+@media (max-width: 650px) {
+  .navbar {
+    padding: 17px 18px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 17px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .nav-links a {
+    white-space: nowrap;
+    font-size: 0.79rem;
+  }
+
+  .container {
+    padding: 20px 17px 30px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 5px;
+  }
+
+  .hero-text h1 {
+    font-size: 2.15rem;
+  }
+
+  .hero-text p {
+    font-size: 0.9rem;
+  }
+
+  .chat-card {
+    height: 410px;
+  }
+
+  .quick-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .feature-card {
+    padding: 18px;
+  }
+
+  .stats-banner {
+    grid-template-columns: 1fr;
+    padding: 21px;
+    gap: 19px;
+  }
+
+  .stat-info h4 {
+    font-size: 1.4rem;
+  }
+
+  .admin-login-box {
+    margin: 25px auto;
+    padding: 23px;
+  }
+
+  .modal-card {
+    padding: 21px;
+  }
+
+  .chat-escalation-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #dashboardSection h2 {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-text h1 {
+    font-size: 1.85rem;
+  }
+
+  .chat-input-area {
+    padding: 9px;
+  }
+
+  .chat-input-area input {
+    font-size: 0.75rem;
+  }
+
+  .chat-input-area .btn-primary {
+    padding: 9px 12px;
   }
 }
