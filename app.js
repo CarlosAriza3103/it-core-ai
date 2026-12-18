@@ -11,25 +11,45 @@ async function handleLogout() {
   try {
     await supabaseClient.auth.signOut();
   } finally {
-    window.location.href = 'login.html';
+    window.location.replace('login.html');
   }
 }
 
+async function getSessionWithRetry(retries = 3, delayMs = 200) {
+  for (let i = 0; i < retries; i++) {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) return { session: null, error };
+    if (data?.session) return { session: data.session, error: null };
+    await new Promise((r) => setTimeout(r, delayMs));
+  }
+  return { session: null, error: null };
+}
+
 async function guardIndexSession() {
-  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-  if (sessionError || !sessionData?.session) {
+  const { session, error: sessionError } = await getSessionWithRetry();
+
+  if (sessionError || !session) {
+    console.warn('Guard index: sin sesión activa', sessionError);
     window.location.replace('login.html');
     return;
   }
 
-  const user = sessionData.session.user;
+  const user = session.user;
   const { data: profile, error: profileError } = await supabaseClient
     .from('profiles')
     .select('role, active, full_name, username')
     .eq('id', user.id)
     .maybeSingle();
 
-  if (profileError || !profile || profile.active !== true) {
+  if (profileError) {
+    console.warn('Guard index: error leyendo profiles', profileError);
+    await supabaseClient.auth.signOut();
+    window.location.replace('login.html');
+    return;
+  }
+
+  if (!profile || profile.active !== true) {
+    console.warn('Guard index: perfil inexistente o inactivo', { uid: user.id, profile });
     await supabaseClient.auth.signOut();
     window.location.replace('login.html');
     return;
@@ -303,8 +323,8 @@ async function markResolved(id) {
 // Mantener sesión activa según la vista
 window.addEventListener('DOMContentLoaded', async () => {
   if (document.getElementById('loginSection')) {
-    const { data } = await supabaseClient.auth.getSession();
-    if (data.session) showAdminDashboard();
+    const { session } = await getSessionWithRetry(2, 150);
+    if (session) showAdminDashboard();
     return;
   }
 
