@@ -10,20 +10,22 @@
 <body>
 
   <header class="navbar">
-    <a href="index.html" class="brand">
-      IT-Core <span>AI</span> <small style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">| Dept. Sistemas</small>
-    </a>
-    <nav class="nav-links">
-      <a href="index.html">&larr; Volver al Portal</a>
-      <button id="logoutBtn" class="btn-outline" style="display: none;" onclick="adminLogout()">Cerrar Sesión</button>
-    </nav>
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        IT-Core <span>AI</span> <small style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">| Dept. Sistemas</small>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">&larr; Volver al Portal</a>
+        <button id="logoutBtn" class="btn-outline" style="display: none; padding: 0.45rem 0.9rem;" onclick="adminLogout()">Cerrar Sesión</button>
+      </nav>
+    </div>
   </header>
 
-  <main class="container">
-    <!-- Pantalla de Inicio de Sesión (Solo Admins) -->
+  <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+    <!-- Pantalla de Inicio de Sesión -->
     <section id="loginSection" class="admin-login-box">
-      <span class="badge-top">ACCESO RESTRINGIDO</span>
-      <h2 style="margin-bottom: 0.5rem;">Departamento de Sistemas</h2>
+      <span class="eyebrow">Acceso restringido</span>
+      <h2 style="margin-bottom: 0.5rem; color: var(--bg-navy);">Departamento de Sistemas</h2>
       <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
         Ingresa con tus credenciales autorizadas para gestionar tickets y reglas de la IA.
       </p>
@@ -42,17 +44,16 @@
       </form>
     </section>
 
-    <!-- Dashboard Privado (Oculto hasta iniciar sesión) -->
+    <!-- Dashboard Privado -->
     <section id="dashboardSection" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
-          <span class="badge-top">CONTROL OPERATIVO</span>
-          <h2>Bandeja de Tickets y Configuración IA</h2>
+          <span class="eyebrow">Control operativo</span>
+          <h2 style="color: var(--bg-navy);">Bandeja de Tickets y Configuración IA</h2>
         </div>
         <button class="btn-primary" onclick="toggleRulesPanel()">⚙️ Reglas del Cerebro IA</button>
       </div>
 
-      <!-- Configuración de Reglas de la IA (Solo visible para Sistemas) -->
       <div id="rulesPanel" class="feature-card" style="display: none; margin-bottom: 2rem; cursor: default;">
         <h3 style="margin-bottom: 0.4rem;">Instrucciones Internas para la IA</h3>
         <p style="margin-bottom: 1rem;">Define qué políticas debe respetar el asistente al responder a los empleados:</p>
@@ -62,7 +63,6 @@
         <button class="btn-primary" onclick="saveAiRules()">Guardar Reglas en la Nube</button>
       </div>
 
-      <!-- Tabla de Tickets Escalados -->
       <div style="overflow-x: auto;">
         <table class="ticket-table">
           <thead>
@@ -75,9 +75,7 @@
               <th>Acción</th>
             </tr>
           </thead>
-          <tbody id="ticketsTableBody">
-            <!-- Se llena dinámicamente -->
-          </tbody>
+          <tbody id="ticketsTableBody"></tbody>
         </table>
       </div>
     </section>
