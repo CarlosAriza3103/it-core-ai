@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT-Core AI | Iniciar Sesión</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: #0a1834; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .auth-card { width: 100%; max-width: 420px; background: #102247; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.75rem; }
+    .auth-card h1 { font-size: 1.35rem; margin-bottom: 0.35rem; }
+    .auth-card p { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 1.25rem; }
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.82rem; margin-bottom: 0.35rem; color: #e2e8f0; }
+    .field input, .field select { width: 100%; padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: #0a1834; color: #fff; }
+    .actions { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
+    .btn-ghost { background: transparent; color: #93c5fd; border: 1px solid rgba(147,197,253,0.4); padding: 0.65rem 0.9rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .msg-box { margin-top: 0.9rem; font-size: 0.84rem; min-height: 1.2rem; color: #93c5fd; }
+    .modal-req { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; padding: 1rem; }
+    .modal-req.open { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <h1>IT-Core AI</h1>
+    <p>Ingresa con tu usuario asignado por Sistemas.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Usuario</label>
+        <input type="text" id="username" placeholder="Ej: dperez" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" placeholder="Tu contraseña" required autocomplete="current-password" />
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Entrar</button>
+        <button type="button" class="btn-ghost" id="openRequestBtn">Solicitar creación de usuario por correo</button>
+      </div>
+    </form>
+    <div class="msg-box" id="loginMsg"></div>
+  </div>
+
+  <div class="modal-req" id="requestModal">
+    <div class="auth-card">
+      <h1>Solicitar Acceso</h1>
+      <p>Se enviará una autorización a Sistemas para crear tu usuario y contraseña.</p>
+      <form id="requestForm">
+        <div class="field">
+          <label for="reqName">Nombre completo</label>
+          <input type="text" id="reqName" required />
+        </div>
+        <div class="field">
+          <label for="reqUser">Usuario deseado (sin correo)</label>
+          <input type="text" id="reqUser" placeholder="Ej: mrodriguez" required />
+        </div>
+        <div class="field">
+          <label for="reqArea">Área</label>
+          <select id="reqArea" required>
+            <option value="">Selecciona...</option>
+            <option value="Administración / Contabilidad">Administración / Contabilidad</option>
+            <option value="Logística y Almacén">Logística y Almacén</option>
+            <option value="Ventas / Comercial">Ventas / Comercial</option>
+            <option value="Operaciones / Producción">Operaciones / Producción</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="reqPass">Contraseña que solicita</label>
+          <input type="text" id="reqPass" minlength="6" required />
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary">Enviar solicitud a Sistemas</button>
+          <button type="button" class="btn-ghost" id="closeRequestBtn">Cancelar</button>
+        </div>
+      </form>
+      <div class="msg-box" id="reqMsg"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'TU_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
+    const N8N_ACCESS_WEBHOOK = 'TU_WEBHOOK_N8N_SOLICITUD_ACCESO';
+    const INTERNAL_DOMAIN = 'usuarios.itcore.internal';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const normalizeUser = (u) => u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = 'Validando credenciales...';
+
+      const user = normalizeUser(document.getElementById('username').value);
+      const password = document.getElementById('password').value;
+      const syntheticEmail = `${user}@${INTERNAL_DOMAIN}`;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email: syntheticEmail, password });
+      if (error) {
+        msg.textContent = 'Usuario o contraseña incorrectos.';
+        return;
+      }
+
+      const { data: profile } = await sb
+        .from('profiles')
+        .select('role, active')
+        .eq('id', data.user.id)
+        .single();
+
+      if (!profile || !profile.active) {
+        await sb.auth.signOut();
+        msg.textContent = 'Tu usuario aún no está habilitado por Sistemas.';
+        return;
+      }
+
+      window.location.href = profile.role === 'admin' ? 'admin.html' : 'index.html';
+    });
+
+    const modal = document.getElementById('requestModal');
+    document.getElementById('openRequestBtn').onclick = () => modal.classList.add('open');
+    document.getElementById('closeRequestBtn').onclick = () => modal.classList.remove('open');
+
+    document.getElementById('requestForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const reqMsg = document.getElementById('reqMsg');
+      reqMsg.textContent = 'Enviando solicitud...';
+
+      const payload = {
+        full_name: document.getElementById('reqName').value.trim(),
+        requested_username: normalizeUser(document.getElementById('reqUser').value),
+        area: document.getElementById('reqArea').value,
+        requested_password_hint: document.getElementById('reqPass').value,
+        created_at: new Date().toISOString()
+      };
+
+      const { error: dbErr } = await sb.from('access_requests').insert(payload);
+      if (dbErr) {
+        reqMsg.textContent = 'No se pudo registrar la solicitud.';
+        return;
+      }
+
+      try {
+        await fetch(N8N_ACCESS_WEBHOOK, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+
+      reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu usuario y contraseña.';
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
