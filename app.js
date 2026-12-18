@@ -55,6 +55,19 @@ async function getSessionWithAuthFallback(timeoutMs = 1800) {
   return { session, error: null };
 }
 
+async function fetchActiveProfile(userId) {
+  const { data: profile, error } = await supabaseClient
+    .from('profiles')
+    .select('role, active, full_name, username')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error) return { profile: null, error, reason: 'error consultando profiles (revisar RLS)' };
+  if (!profile) return { profile: null, error: null, reason: 'no existe fila en profiles para este UID' };
+  if (profile.active !== true) return { profile: null, error: null, reason: 'perfil con active != true' };
+  return { profile, error: null, reason: null };
+}
+
 async function guardIndexSession() {
   const { session, error: sessionError } = await getSessionWithAuthFallback();
 
@@ -63,24 +76,9 @@ async function guardIndexSession() {
     return;
   }
 
-  const { data: profile, error: profileError } = await supabaseClient
-    .from('profiles')
-    .select('role, active, full_name, username')
-    .eq('id', session.user.id)
-    .maybeSingle();
-
-  if (profileError) {
-    redirectToLogin('error consultando profiles (revisar RLS)', profileError);
-    return;
-  }
-
+  const { profile, error, reason } = await fetchActiveProfile(session.user.id);
   if (!profile) {
-    redirectToLogin('no existe fila en profiles para este UID', { uid: session.user.id });
-    return;
-  }
-
-  if (profile.active !== true) {
-    redirectToLogin('perfil con active != true', profile);
+    redirectToLogin(reason, error || { uid: session.user.id });
     return;
   }
 
@@ -89,6 +87,29 @@ async function guardIndexSession() {
   if (adminLink && profile.role !== 'admin') {
     adminLink.style.display = 'none';
   }
+}
+
+async function guardAdminSession() {
+  const { session, error: sessionError } = await getSessionWithAuthFallback();
+
+  if (sessionError || !session?.user) {
+    redirectToLogin('admin sin sesión activa', sessionError);
+    return false;
+  }
+
+  const { profile, error, reason } = await fetchActiveProfile(session.user.id);
+  if (!profile) {
+    redirectToLogin(`admin ${reason}`, error || { uid: session.user.id });
+    return false;
+  }
+
+  if (profile.role !== 'admin') {
+    console.warn('[IT-Core Guard] Usuario sin rol admin intentando entrar a admin.html');
+    window.location.replace('index.html');
+    return false;
+  }
+
+  return true;
 }
 
 /* ================= CHAT DE EMPLEADOS ================= */
@@ -237,35 +258,17 @@ async function submitTicket(e) {
 }
 
 /* ================= PANEL ADMIN (SUPABASE AUTH + RLS) ================= */
-async function handleAdminLogin(e) {
-  if (e) e.preventDefault();
-  const email = document.getElementById('adminEmail').value.trim();
-  const password = document.getElementById('adminPass').value;
-
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    console.error('Error al iniciar sesión en Supabase:', error);
-    alert('Acceso denegado: Credenciales incorrectas o usuario no autorizado.');
-    return;
-  }
-
-  showAdminDashboard();
-}
-
 async function showAdminDashboard() {
-  document.getElementById('loginSection').style.display = 'none';
-  document.getElementById('dashboardSection').style.display = 'block';
-  document.getElementById('logoutBtn').style.display = 'inline-block';
+  const dashboard = document.getElementById('dashboardSection');
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (dashboard) dashboard.style.display = 'block';
+  if (logoutBtn) logoutBtn.style.display = 'inline-block';
   await loadAiRules();
   await loadAdminTickets();
 }
 
 async function adminLogout() {
-  await supabaseClient.auth.signOut();
-  document.getElementById('loginSection').style.display = 'block';
-  document.getElementById('dashboardSection').style.display = 'none';
-  document.getElementById('logoutBtn').style.display = 'none';
+  await handleLogout();
 }
 
 function toggleRulesPanel() {
@@ -330,7 +333,7 @@ async function loadAdminTickets() {
       <td>
         ${
           t.status !== 'Resuelto'
-            ? `<button class="btn-outline" onclick="markResolved(${t.id})">Marcar Resuelto</button>`
+            ? `<button type="button" class="btn-outline" onclick="markResolved(${t.id})">Marcar Resuelto</button>`
             : '✅ Cerrado'
         }
       </td>
@@ -351,9 +354,9 @@ async function markResolved(id) {
 
 // Mantener sesión activa según la vista
 window.addEventListener('DOMContentLoaded', async () => {
-  if (document.getElementById('loginSection')) {
-    const { session } = await getSessionWithAuthFallback(900);
-    if (session) showAdminDashboard();
+  if (document.getElementById('dashboardSection')) {
+    const ok = await guardAdminSession();
+    if (ok) await showAdminDashboard();
     return;
   }
 
