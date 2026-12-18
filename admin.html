@@ -3,85 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a1f44" />
   <title>Panel Sistemas | IT-Core AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
   <header class="navbar">
-    <a href="index.html" class="brand">
-      IT-Core <span>AI</span> <small style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">| Dept. Sistemas</small>
-    </a>
-    <nav class="nav-links">
-      <a href="index.html">&larr; Volver al Portal</a>
-      <button id="logoutBtn" class="btn-outline" style="display: none;" onclick="adminLogout()">Cerrar Sesión</button>
-    </nav>
+    <div class="navbar-inner">
+      <a href="index.html" class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+        IT-Core <span>AI</span>
+        <small style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;" class="nav-hide-mobile">| Dept. Sistemas</small>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">&larr; Volver al Portal</a>
+        <button id="logoutBtn" class="btn-outline btn-sm" style="display: none;" onclick="adminLogout()">Cerrar Sesión</button>
+      </nav>
+    </div>
   </header>
 
-  <main class="container">
-    <!-- Pantalla de Inicio de Sesión (Solo Admins) -->
-    <section id="loginSection" class="admin-login-box">
-      <span class="badge-top">ACCESO RESTRINGIDO</span>
-      <h2 style="margin-bottom: 0.5rem;">Departamento de Sistemas</h2>
-      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-        Ingresa con tus credenciales autorizadas para gestionar tickets y reglas de la IA.
-      </p>
-      <form onsubmit="handleAdminLogin(event)">
-        <div class="form-group">
-          <label for="adminEmail">Correo Corporativo</label>
-          <input type="email" id="adminEmail" placeholder="sistemas@empresa.com" autocomplete="email" required />
-        </div>
-        <div class="form-group">
-          <label for="adminPass">Contraseña</label>
-          <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password" required />
-        </div>
-        <button type="submit" id="adminLoginBtn" class="btn-primary" style="width: 100%; justify-content: center;">
-          Ingresar al Panel
-        </button>
-      </form>
-    </section>
+  <main class="admin-main">
+    <div class="wrap">
 
-    <!-- Dashboard Privado (Oculto hasta iniciar sesión) -->
-    <section id="dashboardSection" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-        <div>
-          <span class="badge-top">CONTROL OPERATIVO</span>
-          <h2>Bandeja de Tickets y Configuración IA</h2>
-        </div>
-        <button class="btn-primary" onclick="toggleRulesPanel()">⚙️ Reglas del Cerebro IA</button>
-      </div>
+      <!-- Inicio de sesión (solo admins) -->
+      <section id="loginSection" class="admin-login-box">
+        <span class="badge-top">Acceso restringido</span>
+        <h2 style="margin-bottom: 0.5rem;">Departamento de Sistemas</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Ingresa con tus credenciales autorizadas para gestionar tickets y reglas de la IA.
+        </p>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label for="adminEmail">Correo Corporativo</label>
+            <input type="email" id="adminEmail" placeholder="sistemas@empresa.com" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPass">Contraseña</label>
+            <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <button type="submit" id="adminLoginBtn" class="btn-primary" style="width: 100%;">
+            Ingresar al Panel
+          </button>
+        </form>
+      </section>
 
-      <!-- Configuración de Reglas de la IA (Solo visible para Sistemas) -->
-      <div id="rulesPanel" class="feature-card" style="display: none; margin-bottom: 2rem; cursor: default;">
-        <h3 style="margin-bottom: 0.4rem;">Instrucciones Internas para la IA</h3>
-        <p style="margin-bottom: 1rem;">Define qué políticas debe respetar el asistente al responder a los empleados:</p>
-        <div class="form-group">
-          <textarea id="aiRulesText" rows="4">Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Los usuarios no tienen permiso para abrir Configuración ni instalar software; nunca pidas abrir Configuración, ejecutar comandos de administrador ni instalar programas. Si el caso requiere ajuste restringido o daño físico, indícale que envíe el ticket a Sistemas.</textarea>
+      <!-- Dashboard privado -->
+      <section id="dashboardSection" style="display: none;">
+        <div class="admin-head">
+          <div>
+            <span class="badge-top">Control operativo</span>
+            <h2>Bandeja de Tickets y Configuración IA</h2>
+          </div>
+          <button class="btn-primary" onclick="toggleRulesPanel()">⚙️ Reglas del Cerebro IA</button>
         </div>
-        <button class="btn-primary" onclick="saveAiRules()">Guardar Reglas en la Nube</button>
-      </div>
 
-      <!-- Tabla de Tickets Escalados -->
-      <div style="overflow-x: auto;">
-        <table class="ticket-table">
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Empleado / Área</th>
-              <th>Diagnóstico IA</th>
-              <th>Urgencia</th>
-              <th>Estado</th>
-              <th>Acción</th>
-            </tr>
-          </thead>
-          <tbody id="ticketsTableBody">
-            <!-- Se llena dinámicamente -->
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <div id="rulesPanel" class="feature-card rules-panel" style="display: none;">
+          <h3 style="margin-bottom: 0.4rem;">Instrucciones Internas para la IA</h3>
+          <p style="margin-bottom: 1rem;">Define qué políticas debe respetar el asistente al responder a los empleados:</p>
+          <div class="form-group">
+            <textarea id="aiRulesText" rows="5">Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Los usuarios no tienen permiso para abrir Configuración ni instalar software; nunca pidas abrir Configuración, ejecutar comandos de administrador ni instalar programas. Si el caso requiere ajuste restringido o daño físico, indícale que envíe el ticket a Sistemas.</textarea>
+          </div>
+          <button class="btn-primary" onclick="saveAiRules()">Guardar Reglas en la Nube</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ticket-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Empleado / Área</th>
+                <th>Diagnóstico IA</th>
+                <th>Urgencia</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsTableBody">
+              <!-- Se llena dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
   </main>
+
+  <footer class="footer">
+    <div class="footer-inner" style="padding-top: 1.25rem; padding-bottom: 1.25rem;">
+      <div class="footer-bottom" style="padding-top: 0;">IT-Core AI · Panel del Departamento de Sistemas</div>
+    </div>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
