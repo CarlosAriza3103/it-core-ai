@@ -5,6 +5,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 window.sb = supabaseClient;
 
 let conversationHistory = [];
+let isRedirectingToLogin = false;
 
 /* ================= SESIÓN / NAVEGACIÓN ================= */
 async function handleLogout() {
@@ -15,43 +16,71 @@ async function handleLogout() {
   }
 }
 
-async function getSessionWithRetry(retries = 3, delayMs = 200) {
-  for (let i = 0; i < retries; i++) {
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) return { session: null, error };
-    if (data?.session) return { session: data.session, error: null };
-    await new Promise((r) => setTimeout(r, delayMs));
-  }
-  return { session: null, error: null };
+function redirectToLogin(reason, details) {
+  console.warn('[IT-Core Guard] Redirigiendo a login.html:', reason, details || '');
+  if (isRedirectingToLogin) return;
+  isRedirectingToLogin = true;
+  window.location.replace('login.html');
+}
+
+async function getSessionWithAuthFallback(timeoutMs = 1800) {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) return { session: null, error };
+  if (data?.session) return { session: data.session, error: null };
+
+  const session = await new Promise((resolve) => {
+    let settled = false;
+    let subscription = null;
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        subscription?.unsubscribe();
+        resolve(null);
+      }
+    }, timeoutMs);
+
+    const authListener = supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
+      if (nextSession && !settled) {
+        settled = true;
+        clearTimeout(timer);
+        subscription?.unsubscribe();
+        resolve(nextSession);
+      }
+    });
+
+    subscription = authListener?.data?.subscription || null;
+  });
+
+  return { session, error: null };
 }
 
 async function guardIndexSession() {
-  const { session, error: sessionError } = await getSessionWithRetry();
+  const { session, error: sessionError } = await getSessionWithAuthFallback();
 
-  if (sessionError || !session) {
-    console.warn('Guard index: sin sesión activa', sessionError);
-    window.location.replace('login.html');
+  if (sessionError || !session?.user) {
+    redirectToLogin('sin sesión activa', sessionError);
     return;
   }
 
-  const user = session.user;
   const { data: profile, error: profileError } = await supabaseClient
     .from('profiles')
     .select('role, active, full_name, username')
-    .eq('id', user.id)
+    .eq('id', session.user.id)
     .maybeSingle();
 
   if (profileError) {
-    console.warn('Guard index: error leyendo profiles', profileError);
-    await supabaseClient.auth.signOut();
-    window.location.replace('login.html');
+    redirectToLogin('error consultando profiles (revisar RLS)', profileError);
     return;
   }
 
-  if (!profile || profile.active !== true) {
-    console.warn('Guard index: perfil inexistente o inactivo', { uid: user.id, profile });
-    await supabaseClient.auth.signOut();
-    window.location.replace('login.html');
+  if (!profile) {
+    redirectToLogin('no existe fila en profiles para este UID', { uid: session.user.id });
+    return;
+  }
+
+  if (profile.active !== true) {
+    redirectToLogin('perfil con active != true', profile);
     return;
   }
 
@@ -323,7 +352,7 @@ async function markResolved(id) {
 // Mantener sesión activa según la vista
 window.addEventListener('DOMContentLoaded', async () => {
   if (document.getElementById('loginSection')) {
-    const { session } = await getSessionWithRetry(2, 150);
+    const { session } = await getSessionWithAuthFallback(900);
     if (session) showAdminDashboard();
     return;
   }
