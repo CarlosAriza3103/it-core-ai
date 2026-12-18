@@ -11,217 +11,115 @@
 <body>
 
   <header class="navbar">
-    <div class="container navbar-inner">
-      <a href="index.html" class="brand">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0044e0" stroke-width="2.5">
-          <rect x="2" y="3" width="20" height="14" rx="2" />
-          <path d="M8 21h8M12 17v4" />
-        </svg>
-        IT-Core <span>AI</span>
-      </a>
-      <nav class="nav-links">
-        <a href="index.html" class="active">Mesa de Ayuda</a>
-        <a href="#diagnosticos">Diagnóstico Rápido</a>
-        <a href="admin.html" class="btn-admin-link">Acceso Sistemas</a>
-      </nav>
-    </div>
+    <a href="index.html" class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.5">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8M12 17v4" />
+      </svg>
+      IT-Core <span>AI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Mesa de Ayuda</a>
+      <a href="#diagnosticos">Diagnóstico Rápido</a>
+      <a href="admin.html" class="btn-admin-link">Acceso Sistemas</a>
+    </nav>
   </header>
 
-  <main>
+  <main class="container">
     <!-- Hero + Asistente Virtual -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-text">
-          <span class="eyebrow">Soporte técnico corporativo</span>
-          <h1>Resolvemos tus fallas técnicas que <span>impulsan</span> tu trabajo.</h1>
-          <p>Describe el inconveniente con tu equipo, correo o red. Nuestro asistente te guiará paso a paso al instante o generará un ticket prioritario para Sistemas.</p>
-          <div class="hero-actions">
-            <button type="button" class="btn-primary" onclick="document.getElementById('userInput').focus()">
-              Iniciar diagnóstico ahora &rarr;
-            </button>
-            <a href="#diagnosticos" class="btn-outline">Ver categorías</a>
+    <section class="hero-grid">
+      <div class="hero-text">
+        <span class="badge-top">SOPORTE TÉCNICO CORPORATIVO</span>
+        <h1>Resolvemos tus fallas técnicas que <span>impulsan</span> tu trabajo.</h1>
+        <p>Describe el inconveniente con tu equipo, correo o red. Nuestro asistente con IA te guiará paso a paso al instante o generará un ticket prioritario para Sistemas.</p>
+        <button type="button" class="btn-primary" onclick="document.getElementById('userInput').focus()">
+          Iniciar diagnóstico ahora &rarr;
+        </button>
+      </div>
+
+      <!-- Ventana de Chat -->
+      <div class="chat-card">
+        <div class="chat-header">
+          <div class="chat-status">
+            <span class="status-dot"></span>
+            Asistente Virtual IT-Core
           </div>
-          <div class="hero-illustration" aria-hidden="true">
-            <svg viewBox="0 0 420 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="28" y="34" width="54" height="132" rx="8" fill="#0A1834"/>
-              <rect x="38" y="50" width="34" height="6" rx="3" fill="#2FD67D"/>
-              <rect x="38" y="66" width="34" height="6" rx="3" fill="#3B82F6"/>
-              <rect x="38" y="82" width="34" height="6" rx="3" fill="#64748B"/>
-              <rect x="112" y="42" width="208" height="118" rx="10" fill="#0044E0"/>
-              <rect x="124" y="54" width="184" height="94" rx="6" fill="#FFFFFF"/>
-              <rect x="142" y="106" width="22" height="30" rx="4" fill="#B8CCF9"/>
-              <rect x="174" y="88" width="22" height="48" rx="4" fill="#0044E0"/>
-              <rect x="206" y="74" width="22" height="62" rx="4" fill="#0A1834"/>
-              <rect x="190" y="160" width="52" height="10" rx="5" fill="#94A3B8"/>
-              <circle cx="330" cy="88" r="24" fill="#0A1834"/>
-              <path d="M298 156c0-20 14-34 32-34s32 14 32 34v10h-64v-10z" fill="#0044E0"/>
-              <circle cx="352" cy="48" r="14" fill="#2FD67D"/>
-              <path d="M346 48l4 4 8-8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+          <button type="button" class="btn-outline" onclick="resetChat()" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Nuevo chat</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">
+            ¡Hola! Soy el asistente de Soporte Técnico. Cuéntame qué sucede con tu computador, correo o impresora, o elige una opción rápida abajo.
           </div>
         </div>
 
-        <!-- Ventana de Chat -->
-        <div class="chat-card">
-          <div class="chat-header">
-            <div class="chat-header-left">
-              <div class="chat-avatar">🎧</div>
-              <div>
-                <div class="chat-title">Asistente Virtual IT-Core</div>
-                <div class="chat-status">
-                  <span class="status-dot"></span>
-                  En línea
-                </div>
-              </div>
-            </div>
-            <button type="button" class="btn-reset" onclick="resetChat()">Nuevo chat</button>
-          </div>
-
-          <div class="chat-messages" id="chatMessages">
-            <div class="msg bot">
-              ¡Hola! Soy el asistente de Soporte Técnico. Cuéntame qué sucede con tu computador, correo o impresora, o elige una opción rápida abajo.
-            </div>
-          </div>
-
-          <div class="chat-escalation-bar" id="escalationBar" style="display: none;">
-            <span>¿Sin solución? Escala el caso a Sistemas.</span>
-            <button type="button" class="btn-ticket-sm" onclick="openTicketModal()">
-              Generar ticket
-            </button>
-          </div>
-
-          <form class="chat-input-area" onsubmit="handleSendMessage(event)">
-            <input type="text" id="userInput" placeholder="Ej: Mi Outlook no recibe correos o dice archivo lleno..." required autocomplete="off" />
-            <button type="submit" class="btn-primary" id="sendBtn">Enviar</button>
-          </form>
+        <div class="chat-escalation-bar" id="escalationBar" style="display: none;">
+          <span>¿El problema continúa después de probar estos pasos?</span>
+          <button type="button" class="btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openTicketModal()">
+            Enviar ticket a Sistemas
+          </button>
         </div>
+
+        <form class="chat-input-area" onsubmit="handleSendMessage(event)">
+          <input type="text" id="userInput" placeholder="Ej: Mi Outlook no recibe correos o dice archivo lleno..." required autocomplete="off" />
+          <button type="submit" class="btn-primary" id="sendBtn">Enviar</button>
+        </form>
       </div>
     </section>
 
-    <!-- Diagnóstico Rápido -->
-    <section class="section" id="diagnosticos">
-      <div class="container">
-        <span class="eyebrow">Diagnóstico rápido</span>
-        <h2>¿Dónde está la falla?</h2>
-        <p class="section-sub">Elige una categoría y el asistente inicia el diagnóstico paso a paso.</p>
+    <!-- 3 Tarjetas Blancas de Diagnóstico Rápido -->
+    <section class="quick-grid" id="diagnosticos">
+      <div class="feature-card" onclick="quickPrompt('Mi correo Outlook no abre o me muestra un error de almacenamiento.')">
+        <div class="icon-box">✉️</div>
+        <h3>Correo y Outlook</h3>
+        <p>Problemas al enviar o recibir mensajes, buzones llenos o errores de sincronización.</p>
+      </div>
 
-        <div class="quick-grid">
-          <div class="feature-card" onclick="quickPrompt('Mi correo Outlook no abre o me muestra un error de almacenamiento.')">
-            <div class="card-thumb">✉️</div>
-            <h3>Correo y Outlook</h3>
-            <p>Problemas al enviar o recibir mensajes, buzones llenos o errores de sincronización.</p>
-            <div class="tag-row">
-              <span class="tag">Buzón lleno</span>
-              <span class="tag">No recibe correos</span>
-            </div>
-            <span class="card-link">Iniciar diagnóstico &rarr;</span>
-          </div>
+      <div class="feature-card" onclick="quickPrompt('No tengo acceso a internet o a las carpetas compartidas de la red.')">
+        <div class="icon-box">🌐</div>
+        <h3>Red e Internet</h3>
+        <p>Fallas de conexión Wi-Fi, cable de red, acceso a carpetas internas o sistemas.</p>
+      </div>
 
-          <div class="feature-card" onclick="quickPrompt('No tengo acceso a internet o a las carpetas compartidas de la red.')">
-            <div class="card-thumb">🌐</div>
-            <h3>Red e Internet</h3>
-            <p>Fallas de conexión Wi-Fi, cable de red, acceso a carpetas internas o sistemas.</p>
-            <div class="tag-row">
-              <span class="tag">Sin Wi-Fi</span>
-              <span class="tag">Carpetas de red</span>
-            </div>
-            <span class="card-link">Iniciar diagnóstico &rarr;</span>
-          </div>
-
-          <div class="feature-card" onclick="quickPrompt('La impresora no imprime o mi computador está muy lento.')">
-            <div class="card-thumb">🖨️</div>
-            <h3>Equipos e Impresoras</h3>
-            <p>Atascos de impresión, escáner, lentitud en Windows o fallas en periféricos.</p>
-            <div class="tag-row">
-              <span class="tag">Impresora atascada</span>
-              <span class="tag">Windows lento</span>
-            </div>
-            <span class="card-link">Iniciar diagnóstico &rarr;</span>
-          </div>
-        </div>
+      <div class="feature-card" onclick="quickPrompt('La impresora no imprime o mi computador está muy lento.')">
+        <div class="icon-box">🖨️</div>
+        <h3>Equipos e Impresoras</h3>
+        <p>Atascos de impresión, escáner, lentitud en Windows o fallas en periféricos.</p>
       </div>
     </section>
 
-    <!-- Cómo funciona + Métricas -->
-    <section class="section">
-      <div class="container">
-        <span class="eyebrow">Cómo funciona</span>
-        <h2>De la falla a la solución en tres pasos</h2>
-
-        <div class="quick-grid" style="margin-top: 28px;">
-          <div class="feature-card" style="cursor: default;">
-            <div class="card-thumb">💬</div>
-            <span class="step-label">Paso 1</span>
-            <h3>Describe el problema</h3>
-            <p>Cuéntale al asistente qué ocurre con tu equipo, correo o red, o elige una categoría.</p>
-          </div>
-
-          <div class="feature-card" style="cursor: default;">
-            <div class="card-thumb">📋</div>
-            <span class="step-label">Paso 2</span>
-            <h3>Sigue el diagnóstico</h3>
-            <p>Recibe pasos claros para resolverlo tú mismo en pocos minutos.</p>
-          </div>
-
-          <div class="feature-card" style="cursor: default;">
-            <div class="card-thumb">🎫</div>
-            <span class="step-label">Paso 3</span>
-            <h3>Escala a Sistemas</h3>
-            <p>Si no se resuelve, se genera un ticket prioritario con todo el contexto del caso.</p>
-          </div>
+    <!-- Bloque Azul Inferior de Indicadores -->
+    <section class="stats-banner">
+      <div class="stat-item">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-info">
+          <h4>&lt; 2 min</h4>
+          <span>Tiempo promedio de diagnóstico</span>
         </div>
+      </div>
 
-        <div class="stats-banner">
-          <div class="stat-item">
-            <div class="stat-icon">⚡</div>
-            <div class="stat-info">
-              <h4>&lt; 2 min</h4>
-              <span>Tiempo promedio de diagnóstico</span>
-            </div>
-          </div>
+      <div class="stat-item">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-info">
+          <h4>24/7</h4>
+          <span>Asistencia automatizada nivel 1</span>
+        </div>
+      </div>
 
-          <div class="stat-item">
-            <div class="stat-icon">🛡️</div>
-            <div class="stat-info">
-              <h4>24/7</h4>
-              <span>Asistencia automatizada nivel 1</span>
-            </div>
-          </div>
-
-          <div class="stat-item">
-            <div class="stat-icon">✅</div>
-            <div class="stat-info">
-              <h4>100%</h4>
-              <span>Trazabilidad directa con Sistemas</span>
-            </div>
-          </div>
+      <div class="stat-item">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <h4>100%</h4>
+          <span>Trazabilidad directa con Sistemas</span>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="brand" style="color: #ffffff;">IT-Core <span>AI</span></div>
-          <p>Mesa de ayuda corporativa con diagnóstico guiado y tickets con trazabilidad directa con Sistemas.</p>
-        </div>
-        <div class="footer-links">
-          <strong>Plataforma</strong>
-          <a href="index.html">Mesa de Ayuda</a>
-          <a href="#diagnosticos">Diagnóstico Rápido</a>
-          <a href="admin.html">Acceso Sistemas</a>
-        </div>
-      </div>
-      <div class="footer-bottom">IT-Core AI &middot; Soporte técnico corporativo</div>
-    </div>
-  </footer>
-
-  <!-- Modal para crear ticket -->
+  <!-- Modal para crear ticket cuando la IA no basta -->
   <div class="modal-backdrop" id="ticketModal">
     <div class="modal-card">
-      <h2 style="margin-bottom: 0.4rem; color: var(--bg-navy);">Escalar Caso a Sistemas</h2>
+      <h2 style="margin-bottom: 0.4rem;">Escalar Caso a Sistemas</h2>
       <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
         La IA ya preparó el diagnóstico técnico de tu conversación. Completa tus datos para asignarlo.
       </p>
@@ -257,7 +155,9 @@
     </div>
   </div>
 
+  <!-- SDK de Supabase y lógica de la aplicación -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>
+
