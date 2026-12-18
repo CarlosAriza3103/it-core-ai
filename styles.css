@@ -733,3 +733,35 @@ body {
     flex-shrink: 0;
   }
 }
+
+.stats-banner .stat-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.stats-banner .stat-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  max-width: 52px;
+  flex: 0 0 52px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.stats-banner .stat-icon img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  display: block;
+}
