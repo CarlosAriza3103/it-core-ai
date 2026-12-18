@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
   <style>
     body { background: #0a1834; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-    .auth-card { width: 100%; max-width: 420px; background: #102247; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.75rem; }
+    .auth-card { width: 100%; max-width: 420px; background: #102247; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.75rem; position: relative; z-index: 2; }
     .auth-card h1 { font-size: 1.35rem; margin-bottom: 0.35rem; }
     .auth-card p { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 1.25rem; }
     .field { margin-bottom: 0.9rem; }
@@ -18,7 +18,7 @@
     .actions { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
     .btn-ghost { background: transparent; color: #93c5fd; border: 1px solid rgba(147,197,253,0.4); padding: 0.65rem 0.9rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .msg-box { margin-top: 0.9rem; font-size: 0.84rem; min-height: 1.2rem; color: #93c5fd; }
-    .modal-req { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; padding: 1rem; }
+    .modal-req { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; padding: 1rem; z-index: 9999; }
     .modal-req.open { display: flex; }
   </style>
 </head>
@@ -87,15 +87,36 @@
     const N8N_ACCESS_WEBHOOK = 'https://carlos304.app.n8n.cloud/webhook/it-core-access';
     const INTERNAL_DOMAIN = 'usuarios.itcore.internal';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL.startsWith('http')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.error('Supabase init error:', err);
+    }
 
     const normalizeUser = (u) => u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+
+    const modal = document.getElementById('requestModal');
+    const openBtn = document.getElementById('openRequestBtn');
+    const closeBtn = document.getElementById('closeRequestBtn');
+
+    openBtn.addEventListener('click', () => modal.classList.add('open'));
+    closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('loginMsg');
-      msg.textContent = 'Validando credenciales...';
+      if (!sb) {
+        msg.textContent = 'Configura SUPABASE_URL y SUPABASE_ANON_KEY en login.html.';
+        return;
+      }
 
+      msg.textContent = 'Validando credenciales...';
       const user = normalizeUser(document.getElementById('username').value);
       const password = document.getElementById('password').value;
       const syntheticEmail = `${user}@${INTERNAL_DOMAIN}`;
@@ -121,10 +142,6 @@
       window.location.href = profile.role === 'admin' ? 'admin.html' : 'index.html';
     });
 
-    const modal = document.getElementById('requestModal');
-    document.getElementById('openRequestBtn').onclick = () => modal.classList.add('open');
-    document.getElementById('closeRequestBtn').onclick = () => modal.classList.remove('open');
-
     document.getElementById('requestForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const reqMsg = document.getElementById('reqMsg');
@@ -138,22 +155,26 @@
         created_at: new Date().toISOString()
       };
 
-      const { error: dbErr } = await sb.from('access_requests').insert(payload);
-      if (dbErr) {
-        reqMsg.textContent = 'No se pudo registrar la solicitud.';
-        return;
+      if (sb) {
+        const { error: dbErr } = await sb.from('access_requests').insert(payload);
+        if (dbErr) {
+          reqMsg.textContent = 'No se pudo registrar en Supabase; intentando enviar a n8n...';
+        }
       }
 
       try {
-        await fetch(N8N_ACCESS_WEBHOOK, {
+        const res = await fetch(N8N_ACCESS_WEBHOOK, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-      } catch (_) {}
-
-      reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu usuario y contraseña.';
-      e.target.reset();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu usuario y contraseña.';
+        e.target.reset();
+      } catch (err) {
+        console.error('Webhook error:', err);
+        reqMsg.textContent = 'Error enviando a n8n. Verifica que el workflow esté activo.';
+      }
     });
   </script>
 </body>
