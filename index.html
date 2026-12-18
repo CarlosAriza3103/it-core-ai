@@ -1,23 +1,28 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IT-Core AI | Soporte Técnico Inteligente</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
+  <!-- NAVEGACIÓN -->
   <header class="navbar">
     <a href="index.html" class="brand">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.5">
-        <rect x="2" y="3" width="20" height="14" rx="2" />
-        <path d="M8 21h8M12 17v4" />
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <path d="M8 21h8M12 17v4"/>
       </svg>
       IT-Core <span>AI</span>
     </a>
+
     <nav class="nav-links">
       <a href="index.html" class="active">Mesa de Ayuda</a>
       <a href="#diagnosticos">Diagnóstico Rápido</a>
@@ -25,109 +30,547 @@
     </nav>
   </header>
 
-  <main class="container">
-    <!-- Hero + Asistente Virtual -->
-    <section class="hero-grid">
-      <div class="hero-text">
-        <span class="badge-top">SOPORTE TÉCNICO CORPORATIVO</span>
-        <h1>Resolvemos tus fallas técnicas que <span>impulsan</span> tu trabajo.</h1>
-        <p>Describe el inconveniente con tu equipo, correo o red. Nuestro asistente con IA te guiará paso a paso al instante o generará un ticket prioritario para Sistemas.</p>
-        <button type="button" class="btn-primary" onclick="document.getElementById('userInput').focus()">
-          Iniciar diagnóstico ahora &rarr;
-        </button>
-      </div>
+  <!-- HERO -->
+  <main>
 
-      <!-- Ventana de Chat -->
-      <div class="chat-card">
-        <div class="chat-header">
-          <div class="chat-status">
-            <span class="status-dot"></span>
-            Asistente Virtual IT-Core
+    <section class="hero-section">
+      <div class="container">
+
+        <div class="hero-grid">
+
+          <!-- PRESENTACIÓN -->
+          <div class="hero-text">
+
+            <span class="section-label">
+              <span></span> SOPORTE TÉCNICO CORPORATIVO
+            </span>
+
+            <h1>
+              Resolvemos tus fallas técnicas que
+              <span>impulsan</span> tu trabajo.
+            </h1>
+
+            <p>
+              Describe el inconveniente con tu equipo, correo o red.
+              Nuestro asistente con IA te guiará paso a paso al instante
+              o generará un ticket prioritario para Sistemas.
+            </p>
+
+            <div class="hero-buttons">
+              <button type="button" class="btn-primary"
+                onclick="document.getElementById('userInput').focus()">
+                Iniciar diagnóstico ahora
+                <span>→</span>
+              </button>
+
+              <a href="#diagnosticos" class="btn-secondary">
+                Ver categorías
+              </a>
+            </div>
+
+            <!-- ILUSTRACIÓN -->
+            <div class="hero-illustration">
+
+              <svg viewBox="0 0 520 250" role="img"
+                aria-label="Ilustración de un centro de soporte técnico">
+
+                <rect x="0" y="0" width="520" height="250" rx="18"
+                  fill="#e2ebf8"/>
+
+                <!-- Servidores -->
+                <rect x="35" y="42" width="90" height="145" rx="7"
+                  fill="#10274e"/>
+                <rect x="46" y="55" width="68" height="27" rx="4"
+                  fill="#193b70"/>
+                <circle cx="57" cy="68" r="4" fill="#22c55e"/>
+                <rect x="68" y="65" width="35" height="5" rx="2"
+                  fill="#93a9ca"/>
+
+                <rect x="46" y="91" width="68" height="27" rx="4"
+                  fill="#193b70"/>
+                <circle cx="57" cy="104" r="4" fill="#22c55e"/>
+                <rect x="68" y="101" width="35" height="5" rx="2"
+                  fill="#93a9ca"/>
+
+                <rect x="46" y="127" width="68" height="27" rx="4"
+                  fill="#193b70"/>
+                <circle cx="57" cy="140" r="4" fill="#22c55e"/>
+                <rect x="68" y="137" width="35" height="5" rx="2"
+                  fill="#93a9ca"/>
+
+                <!-- Monitor -->
+                <rect x="185" y="52" width="205" height="128" rx="9"
+                  fill="#10274e"/>
+                <rect x="193" y="61" width="189" height="110" rx="4"
+                  fill="#ffffff"/>
+                <rect x="193" y="61" width="189" height="15" rx="4"
+                  fill="#0754d5"/>
+
+                <rect x="210" y="139" width="23" height="23" rx="2"
+                  fill="#b9d2fa"/>
+                <rect x="245" y="117" width="23" height="45" rx="2"
+                  fill="#4e88e8"/>
+                <rect x="280" y="97" width="23" height="65" rx="2"
+                  fill="#0754d5"/>
+                <rect x="315" y="126" width="23" height="36" rx="2"
+                  fill="#7ba8ed"/>
+
+                <circle cx="350" cy="92" r="7" fill="#22c55e"/>
+                <path d="M347 92l2 2 4-5" stroke="white"
+                  stroke-width="2" fill="none"/>
+
+                <rect x="272" y="180" width="25" height="15"
+                  fill="#7186a6"/>
+                <rect x="248" y="194" width="75" height="7" rx="3"
+                  fill="#7186a6"/>
+
+                <!-- Persona de soporte -->
+                <circle cx="435" cy="124" r="24" fill="#f2c9a9"/>
+                <path d="M411 123a24 24 0 0 1 48 0"
+                  fill="#10274e"/>
+                <path d="M405 190v-25a30 30 0 0 1 60 0v25"
+                  fill="#0754d5"/>
+                <path d="M411 104a24 24 0 0 1 48 0"
+                  fill="none" stroke="#10274e" stroke-width="7"/>
+                <rect x="405" y="117" width="8" height="17" rx="4"
+                  fill="#10274e"/>
+                <rect x="457" y="117" width="8" height="17" rx="4"
+                  fill="#10274e"/>
+
+                <!-- Tarjeta de notificación -->
+                <rect x="350" y="22" width="130" height="45" rx="8"
+                  fill="#ffffff"/>
+                <circle cx="367" cy="44" r="6" fill="#22c55e"/>
+                <rect x="380" y="35" width="83" height="6" rx="3"
+                  fill="#9aabc4"/>
+                <rect x="380" y="47" width="55" height="5" rx="3"
+                  fill="#d2dceb"/>
+
+                <!-- Planta -->
+                <rect x="150" y="175" width="19" height="20" rx="3"
+                  fill="#d6a77a"/>
+                <path d="M160 176q-22-20-19-3q8 10 19 3"
+                  fill="#22a878"/>
+                <path d="M160 176q22-20 19-3q-8 10-19 3"
+                  fill="#22a878"/>
+
+                <!-- Escritorio -->
+                <rect x="15" y="204" width="490" height="8"
+                  rx="4" fill="#91a7c6"/>
+                <rect x="55" y="212" width="8" height="27"
+                  fill="#91a7c6"/>
+                <rect x="465" y="212" width="8" height="27"
+                  fill="#91a7c6"/>
+              </svg>
+
+            </div>
           </div>
-          <button type="button" class="btn-outline" onclick="resetChat()" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Nuevo chat</button>
-        </div>
 
-        <div class="chat-messages" id="chatMessages">
-          <div class="msg bot">
-            ¡Hola! Soy el asistente de Soporte Técnico. Cuéntame qué sucede con tu computador, correo o impresora, o elige una opción rápida abajo.
+          <!-- CHAT -->
+          <div class="chat-card">
+
+            <div class="chat-header">
+              <div class="chat-status">
+                <div class="chat-avatar">♧</div>
+                <div>
+                  <strong>Asistente Virtual IT-Core</strong>
+                  <small><span class="status-dot"></span> En línea</small>
+                </div>
+              </div>
+
+              <button type="button" class="btn-outline"
+                onclick="resetChat()">
+                Nuevo chat
+              </button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+              <div class="msg bot">
+                ¡Hola! Soy el asistente de Soporte Técnico.
+                Cuéntame qué sucede con tu computador, correo o impresora,
+                o elige una opción rápida abajo.
+              </div>
+            </div>
+
+            <div class="chat-escalation-bar" id="escalationBar"
+              style="display:none;">
+
+              <span>¿Sin solución? Escala el caso a Sistemas.</span>
+
+              <button type="button" class="btn-ticket"
+                onclick="openTicketModal()">
+                Generar ticket
+              </button>
+            </div>
+
+            <form class="chat-input-area"
+              onsubmit="handleSendMessage(event)">
+
+              <input type="text" id="userInput"
+                placeholder="Ej: Mi Outlook no recibe correos o dice archivo lleno..."
+                required autocomplete="off"/>
+
+              <button type="submit" class="btn-send" id="sendBtn">
+                Enviar
+              </button>
+            </form>
+
           </div>
         </div>
-
-        <div class="chat-escalation-bar" id="escalationBar" style="display: none;">
-          <span>¿El problema continúa después de probar estos pasos?</span>
-          <button type="button" class="btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openTicketModal()">
-            Enviar ticket a Sistemas
-          </button>
-        </div>
-
-        <form class="chat-input-area" onsubmit="handleSendMessage(event)">
-          <input type="text" id="userInput" placeholder="Ej: Mi Outlook no recibe correos o dice archivo lleno..." required autocomplete="off" />
-          <button type="submit" class="btn-primary" id="sendBtn">Enviar</button>
-        </form>
       </div>
     </section>
 
-    <!-- 3 Tarjetas Blancas de Diagnóstico Rápido -->
-    <section class="quick-grid" id="diagnosticos">
-      <div class="feature-card" onclick="quickPrompt('Mi correo Outlook no abre o me muestra un error de almacenamiento.')">
-        <div class="icon-box">✉️</div>
-        <h3>Correo y Outlook</h3>
-        <p>Problemas al enviar o recibir mensajes, buzones llenos o errores de sincronización.</p>
-      </div>
+    <!-- DIAGNÓSTICO RÁPIDO -->
+    <section class="content-section" id="diagnosticos">
 
-      <div class="feature-card" onclick="quickPrompt('No tengo acceso a internet o a las carpetas compartidas de la red.')">
-        <div class="icon-box">🌐</div>
-        <h3>Red e Internet</h3>
-        <p>Fallas de conexión Wi-Fi, cable de red, acceso a carpetas internas o sistemas.</p>
-      </div>
+      <div class="container">
 
-      <div class="feature-card" onclick="quickPrompt('La impresora no imprime o mi computador está muy lento.')">
-        <div class="icon-box">🖨️</div>
-        <h3>Equipos e Impresoras</h3>
-        <p>Atascos de impresión, escáner, lentitud en Windows o fallas en periféricos.</p>
+        <div class="section-heading">
+          <span class="section-label">
+            <span></span> DIAGNÓSTICO RÁPIDO
+          </span>
+
+          <h2>¿Dónde está la falla?</h2>
+          <p>
+            Elige una categoría y el asistente inicia el diagnóstico paso a paso.
+          </p>
+        </div>
+
+        <div class="quick-grid">
+
+          <!-- CORREO -->
+          <article class="feature-card">
+
+            <div class="card-illustration mail-art">
+              <svg viewBox="0 0 260 130">
+                <rect x="25" y="12" width="165" height="105"
+                  rx="12" fill="#ffffff" stroke="#c9d8ef" stroke-width="2"/>
+                <circle cx="40" cy="25" r="4" fill="#c9d8ef"/>
+                <circle cx="53" cy="25" r="4" fill="#c9d8ef"/>
+                <circle cx="66" cy="25" r="4" fill="#c9d8ef"/>
+                <circle cx="43" cy="48" r="7" fill="#b9cff5"/>
+                <rect x="58" y="44" width="95" height="7" rx="3" fill="#9eafc7"/>
+                <circle cx="43" cy="73" r="7" fill="#b9cff5"/>
+                <rect x="58" y="69" width="95" height="7" rx="3" fill="#c4cfdf"/>
+                <circle cx="43" cy="98" r="7" fill="#b9cff5"/>
+                <rect x="58" y="94" width="95" height="7" rx="3" fill="#c4cfdf"/>
+
+                <path d="M142 78l49 34 49-34v42h-98z"
+                  fill="#0754d5"/>
+                <path d="M142 78l49 34 49-34"
+                  fill="none" stroke="white" stroke-width="3"/>
+                <circle cx="233" cy="74" r="12" fill="#dc3545"/>
+                <text x="233" y="79" text-anchor="middle"
+                  font-size="13" fill="white">3</text>
+              </svg>
+            </div>
+
+            <div class="card-content">
+              <h3>Correo y Outlook</h3>
+              <p>Problemas al enviar o recibir mensajes, buzones llenos o errores de sincronización.</p>
+
+              <div class="tags">
+                <span>Buzón lleno</span>
+                <span>No recibe correos</span>
+              </div>
+
+              <button class="card-link" type="button"
+                onclick="quickPrompt('Mi correo Outlook no abre o me muestra un error de almacenamiento.')">
+                Iniciar diagnóstico <span>→</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- RED -->
+          <article class="feature-card">
+
+            <div class="card-illustration network-art">
+              <svg viewBox="0 0 260 130">
+                <rect x="15" y="76" width="50" height="29"
+                  rx="5" fill="#10274e"/>
+                <rect x="21" y="81" width="38" height="18"
+                  rx="2" fill="#0754d5"/>
+                <rect x="30" y="106" width="22" height="4"
+                  fill="#7186a6"/>
+
+                <rect x="105" y="75" width="66" height="39"
+                  rx="8" fill="#10274e"/>
+                <rect x="113" y="84" width="50" height="7"
+                  rx="3" fill="#344e77"/>
+                <circle cx="120" cy="102" r="3" fill="#22c55e"/>
+                <circle cx="132" cy="102" r="3" fill="#22c55e"/>
+                <circle cx="144" cy="102" r="3" fill="#22c55e"/>
+
+                <rect x="195" y="76" width="50" height="24"
+                  rx="5" fill="#10274e"/>
+                <rect x="195" y="107" width="50" height="15"
+                  rx="4" fill="#10274e"/>
+                <circle cx="205" cy="87" r="3" fill="#22c55e"/>
+                <circle cx="205" cy="114" r="3" fill="#22c55e"/>
+
+                <path d="M65 89H105M171 89H195"
+                  stroke="#0754d5" stroke-width="3" stroke-dasharray="5 4"/>
+
+                <path d="M111 53q27-30 54 0M119 60q19-20 38 0M132 66q5-7 10 0"
+                  fill="none" stroke="#5a92e8" stroke-width="4"
+                  stroke-linecap="round"/>
+                <circle cx="137" cy="70" r="3" fill="#0754d5"/>
+              </svg>
+            </div>
+
+            <div class="card-content">
+              <h3>Red e Internet</h3>
+              <p>Fallas de conexión Wi-Fi, cable de red, acceso a carpetas internas o sistemas.</p>
+
+              <div class="tags">
+                <span>Sin Wi-Fi</span>
+                <span>Carpetas de red</span>
+              </div>
+
+              <button class="card-link" type="button"
+                onclick="quickPrompt('No tengo acceso a internet o a las carpetas compartidas de la red.')">
+                Iniciar diagnóstico <span>→</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- EQUIPOS -->
+          <article class="feature-card">
+
+            <div class="card-illustration equipment-art">
+              <svg viewBox="0 0 260 130">
+                <rect x="18" y="20" width="126" height="83"
+                  rx="8" fill="#10274e"/>
+                <rect x="25" y="27" width="112" height="69"
+                  rx="3" fill="#2459d9"/>
+                <rect x="62" y="103" width="38" height="8"
+                  fill="#7186a6"/>
+                <rect x="48" y="111" width="66" height="5"
+                  rx="2" fill="#7186a6"/>
+
+                <rect x="174" y="69" width="69" height="44"
+                  rx="6" fill="#344761"/>
+                <rect x="181" y="77" width="55" height="24"
+                  rx="3" fill="#26384f"/>
+                <rect x="186" y="91" width="45" height="4"
+                  rx="2" fill="#647b9d"/>
+                <rect x="181" y="110" width="55" height="12"
+                  fill="#e4eaf3"/>
+                <path d="M193 115h31" stroke="#b6c5d8" stroke-width="3"/>
+
+                <rect x="185" y="20" width="50" height="36"
+                  rx="3" fill="white" stroke="#b6c7df" stroke-width="2"/>
+                <rect x="193" y="29" width="34" height="5"
+                  rx="2" fill="#c9d6e8"/>
+                <rect x="193" y="39" width="25" height="5"
+                  rx="2" fill="#c9d6e8"/>
+              </svg>
+            </div>
+
+            <div class="card-content">
+              <h3>Equipos e Impresoras</h3>
+              <p>Atascos de impresión, escáner, lentitud en Windows o fallas en periféricos.</p>
+
+              <div class="tags">
+                <span>Impresora atascada</span>
+                <span>Windows lento</span>
+              </div>
+
+              <button class="card-link" type="button"
+                onclick="quickPrompt('La impresora no imprime o mi computador está muy lento.')">
+                Iniciar diagnóstico <span>→</span>
+              </button>
+            </div>
+          </article>
+
+        </div>
       </div>
     </section>
 
-    <!-- Bloque Azul Inferior de Indicadores -->
-    <section class="stats-banner">
-      <div class="stat-item">
-        <div class="stat-icon">⚡</div>
-        <div class="stat-info">
-          <h4>&lt; 2 min</h4>
-          <span>Tiempo promedio de diagnóstico</span>
-        </div>
-      </div>
+    <!-- CÓMO FUNCIONA -->
+    <section class="content-section steps-section">
 
-      <div class="stat-item">
-        <div class="stat-icon">🛡️</div>
-        <div class="stat-info">
-          <h4>24/7</h4>
-          <span>Asistencia automatizada nivel 1</span>
-        </div>
-      </div>
+      <div class="container">
 
-      <div class="stat-item">
-        <div class="stat-icon">✅</div>
-        <div class="stat-info">
-          <h4>100%</h4>
-          <span>Trazabilidad directa con Sistemas</span>
+        <div class="section-heading">
+          <span class="section-label">
+            <span></span> CÓMO FUNCIONA
+          </span>
+
+          <h2>De la falla a la solución en tres pasos</h2>
         </div>
+
+        <div class="steps-grid">
+
+          <article class="step-card">
+            <div class="step-image">
+              <svg viewBox="0 0 180 105">
+                <rect x="30" y="18" width="75" height="37"
+                  rx="10" fill="#0754d5"/>
+                <rect x="42" y="29" width="51" height="6"
+                  rx="3" fill="white"/>
+                <rect x="42" y="40" width="33" height="5"
+                  rx="2" fill="#a9c9ff"/>
+                <path d="M52 55l-8 12 20-12" fill="#0754d5"/>
+                <rect x="72" y="58" width="77" height="35"
+                  rx="9" fill="white" stroke="#aabbd2" stroke-width="2"/>
+                <rect x="83" y="69" width="53" height="5"
+                  rx="2" fill="#aabbd2"/>
+                <rect x="83" y="79" width="34" height="5"
+                  rx="2" fill="#c8d4e4"/>
+              </svg>
+            </div>
+            <div class="step-content">
+              <span>PASO 1</span>
+              <h3>Describe el problema</h3>
+              <p>Cuéntale al asistente qué ocurre con tu equipo, correo o red, o elige una categoría.</p>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-image">
+              <svg viewBox="0 0 180 105">
+                <rect x="54" y="9" width="72" height="88"
+                  rx="10" fill="white" stroke="#aabbd2" stroke-width="2"/>
+                <rect x="75" y="4" width="31" height="13"
+                  rx="4" fill="#10274e"/>
+                <circle cx="71" cy="38" r="7" fill="#22b981"/>
+                <path d="M68 38l2 2 4-5" fill="none"
+                  stroke="white" stroke-width="2"/>
+                <rect x="84" y="35" width="29" height="5"
+                  rx="2" fill="#9aabc4"/>
+                <circle cx="71" cy="61" r="7" fill="#22b981"/>
+                <path d="M68 61l2 2 4-5" fill="none"
+                  stroke="white" stroke-width="2"/>
+                <rect x="84" y="58" width="29" height="5"
+                  rx="2" fill="#9aabc4"/>
+                <circle cx="71" cy="82" r="7" fill="#22b981"/>
+                <rect x="84" y="79" width="29" height="5"
+                  rx="2" fill="#9aabc4"/>
+              </svg>
+            </div>
+            <div class="step-content">
+              <span>PASO 2</span>
+              <h3>Sigue el diagnóstico</h3>
+              <p>Recibe pasos claros para resolver tú mismo el inconveniente en pocos minutos.</p>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <div class="step-image">
+              <svg viewBox="0 0 180 105">
+                <path d="M35 35h110v40H35z"
+                  fill="white" stroke="#aabbd2" stroke-width="2"/>
+                <circle cx="57" cy="55" r="12" fill="#0754d5"/>
+                <path d="M51 55l4 4 8-9" fill="none"
+                  stroke="white" stroke-width="3"/>
+                <rect x="77" y="46" width="53" height="6"
+                  rx="3" fill="#10274e"/>
+                <rect x="77" y="59" width="38" height="5"
+                  rx="2" fill="#aabbd2"/>
+              </svg>
+            </div>
+            <div class="step-content">
+              <span>PASO 3</span>
+              <h3>Escala a Sistemas</h3>
+              <p>Si no se resuelve, se genera un ticket prioritario con todo el contexto del caso.</p>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <section class="stats-banner">
+
+          <div class="stat-item">
+            <div class="stat-icon">ϟ</div>
+            <div class="stat-info">
+              <h4>&lt; 2 min</h4>
+              <span>Tiempo promedio de diagnóstico</span>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-icon">♧</div>
+            <div class="stat-info">
+              <h4>24/7</h4>
+              <span>Asistencia automatizada nivel 1</span>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-icon">✓</div>
+            <div class="stat-info">
+              <h4>100%</h4>
+              <span>Trazabilidad directa con Sistemas</span>
+            </div>
+          </div>
+
+        </section>
+
       </div>
     </section>
+
   </main>
 
-  <!-- Modal para crear ticket cuando la IA no basta -->
+  <!-- PIE DE PÁGINA -->
+  <footer class="footer">
+    <div class="container">
+
+      <div class="footer-content">
+
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <svg width="21" height="21" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+            </svg>
+            IT-Core <span>AI</span>
+          </a>
+
+          <p>
+            Mesa de ayuda corporativa con diagnóstico guiado y tickets
+            con trazabilidad directa con Sistemas.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <strong>Plataforma</strong>
+          <a href="index.html">Mesa de Ayuda</a>
+          <a href="#diagnosticos">Diagnóstico Rápido</a>
+          <a href="admin.html">Acceso Sistemas</a>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        IT-Core AI · Soporte técnico corporativo
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- MODAL DE TICKETS -->
   <div class="modal-backdrop" id="ticketModal">
+
     <div class="modal-card">
-      <h2 style="margin-bottom: 0.4rem;">Escalar Caso a Sistemas</h2>
-      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
-        La IA ya preparó el diagnóstico técnico de tu conversación. Completa tus datos para asignarlo.
+
+      <h2>Escalar Caso a Sistemas</h2>
+
+      <p class="modal-description">
+        La IA ya preparó el diagnóstico técnico de tu conversación.
+        Completa tus datos para asignarlo.
       </p>
+
       <form onsubmit="submitTicket(event)">
+
         <div class="form-group">
           <label for="empName">Tu Nombre Completo</label>
-          <input type="text" id="empName" placeholder="Ej: Carlos Pérez" required />
+          <input type="text" id="empName"
+            placeholder="Ej: Carlos Pérez" required />
         </div>
+
         <div class="form-group">
           <label for="empArea">Área o Departamento</label>
           <select id="empArea" required>
@@ -139,24 +582,31 @@
             <option value="Otro">Otro</option>
           </select>
         </div>
+
         <div class="form-group">
           <label for="empEmail">Correo Electrónico</label>
-          <input type="email" id="empEmail" placeholder="Ej: nombre@empresa.com" required />
+          <input type="email" id="empEmail"
+            placeholder="Ej: nombre@empresa.com" required />
         </div>
+
         <div class="form-group">
           <label for="empIssue">Resumen breve del problema</label>
-          <input type="text" id="empIssue" maxlength="120" placeholder="Ej: Stawikon se quedó pegado en el escritorio remoto" required />
+          <input type="text" id="empIssue" maxlength="120"
+            placeholder="Describe brevemente el problema" required />
         </div>
-        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
-          <button type="button" class="btn-outline" onclick="closeTicketModal()">Cancelar</button>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-outline"
+            onclick="closeTicketModal()">Cancelar</button>
           <button type="submit" class="btn-primary">Enviar Ticket</button>
         </div>
+
       </form>
     </div>
   </div>
 
-  <!-- SDK de Supabase y lógica de la aplicación -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+
 </body>
 </html>
