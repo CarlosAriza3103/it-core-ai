@@ -799,3 +799,46 @@ body {
   object-fit: contain !important;
   display: block;
 }
+
+/* ================= LOGIN CON FONDO DE PERSONA ================= */
+body.login-page {
+  margin: 0;
+  background-color: var(--bg-page);
+  background-image: none;
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body.login-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(135deg, rgba(248, 250, 252, 0.42) 0%, rgba(255, 255, 255, 0.30) 55%, rgba(238, 244, 255, 0.45) 100%),
+    url('imagenes/login_persona_fondo.webp');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  filter: saturate(1.05) contrast(1.04);
+  z-index: 0;
+  pointer-events: none;
+}
+
+body.login-page .auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 2rem 1.75rem;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+  position: relative;
+  z-index: 2;
+}
