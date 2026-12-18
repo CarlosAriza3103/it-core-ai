@@ -22,6 +22,9 @@
       <a href="index.html" class="active">Mesa de Ayuda</a>
       <a href="#diagnosticos">Diagnóstico Rápido</a>
       <a href="admin.html" class="btn-admin-link">Acceso Sistemas</a>
+      <button type="button" class="btn-outline" id="logoutBtn" onclick="handleLogout()" style="padding: 0.35rem 0.7rem; font-size: 0.82rem;">
+        Salir
+      </button>
     </nav>
   </header>
 
@@ -192,5 +195,16 @@
   <!-- SDK de Supabase y lógica de la aplicación -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script>
+    async function handleLogout() {
+      try {
+        if (window.sb && window.sb.auth) {
+          await window.sb.auth.signOut();
+        }
+      } finally {
+        window.location.href = 'login.html';
+      }
+    }
+  </script>
 </body>
 </html>
