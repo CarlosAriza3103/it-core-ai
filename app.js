@@ -4,6 +4,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 window.sb = supabaseClient;
 
+const PRIVACY_POLICY_VERSION = 'v1.0';
+
 let conversationHistory = [];
 let isRedirectingToLogin = false;
 
@@ -198,6 +200,12 @@ async function submitTicket(e) {
   const area = document.getElementById('empArea').value;
   const email = document.getElementById('empEmail').value.trim();
   const shortIssue = document.getElementById('empIssue').value.trim();
+  const privacyAccepted = Boolean(document.getElementById('ticketPrivacy')?.checked);
+
+  if (!privacyAccepted) {
+    alert('Debes aceptar la Política de Privacidad para enviar el ticket.');
+    return;
+  }
 
   const chatLog = conversationHistory
     .map((m) => `${m.role === 'user' ? 'Usuario' : 'IA'}: ${m.content}`)
@@ -218,7 +226,9 @@ async function submitTicket(e) {
     extension: email, // Se guarda el correo en la columna existente
     diagnosis: summary,
     priority: isUrgent ? 'Alta' : 'Media',
-    status: 'Pendiente'
+    status: 'Pendiente',
+    privacy_accepted_at: new Date().toISOString(),
+    privacy_policy_version: PRIVACY_POLICY_VERSION
   };
 
   const { error } = await supabaseClient.from('tickets').insert([payload]);
@@ -250,6 +260,8 @@ async function submitTicket(e) {
   document.getElementById('empArea').value = '';
   document.getElementById('empEmail').value = '';
   document.getElementById('empIssue').value = '';
+  const ticketPrivacy = document.getElementById('ticketPrivacy');
+  if (ticketPrivacy) ticketPrivacy.checked = false;
 
   appendMessage(
     mailSent
