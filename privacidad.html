@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad y Tratamiento de Datos | IT-Core AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .policy-wrap {
+      max-width: 820px;
+      margin: 2rem auto 3.5rem;
+      padding: 0 1.25rem;
+    }
+    .policy-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 2.25rem;
+    }
+    .policy-card h1 {
+      font-size: 1.85rem;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+    .policy-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .policy-card h2 {
+      font-size: 1.15rem;
+      color: var(--primary-blue);
+      margin: 1.5rem 0 0.5rem;
+    }
+    .policy-card p, .policy-card li {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      line-height: 1.65;
+      margin-bottom: 0.5rem;
+    }
+    .policy-card ul {
+      padding-left: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .policy-note {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary-blue);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin: 1.25rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="login.html" class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.5">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8M12 17v4" />
+      </svg>
+      IT-Core <span>AI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="login.html" class="btn-outline" style="padding: 0.4rem 0.85rem;">Volver</a>
+    </nav>
+  </header>
+
+  <main class="policy-wrap">
+    <article class="policy-card">
+      <span class="badge-top">Ley 1581 de 2012 · Habeas Data</span>
+      <h1>Política de Tratamiento de Datos y Aviso de Privacidad</h1>
+      <p class="policy-meta">Plataforma: IT-Core AI · Versión: <strong>v1.0</strong> · Vigente desde: diciembre de 2026</p>
+
+      <h2>1. Responsable del tratamiento</h2>
+      <p>
+        El responsable del tratamiento de los datos personales recolectados en <strong>IT-Core AI</strong> es el Departamento de Sistemas - Proyecto IT-Core AI (<strong>Razón Social de la Empresa</strong>,<strong>000.000.000-0</strong>). Para consultas o solicitudes de Habeas Data puedes escribir a <strong>departamento.it.core.ia@gmail.com</strong>.
+      </p>
+
+      <h2>2. Datos que recolectamos</h2>
+      <ul>
+        <li><strong>Solicitud de acceso:</strong> nombre completo, usuario deseado y área o departamento.</li>
+        <li><strong>Escalamiento de tickets:</strong> nombre completo, área, correo de contacto, resumen del problema y el historial de la conversación con el asistente de nivel 1.</li>
+        <li><strong>Autenticación interna:</strong> identificador de usuario, rol asignado y estado de la cuenta (activo/inactivo).</li>
+      </ul>
+
+      <div class="policy-note">
+        <strong>Importante:</strong> No ingreses contraseñas reales, datos financieros, información clínica ni datos sensibles en el chat de diagnóstico ni en el resumen del ticket.
+      </div>
+
+      <h2>3. Finalidad del tratamiento</h2>
+      <p>Los datos se usan exclusivamente para:</p>
+      <ul>
+        <li>Gestionar el acceso interno y la asignación de roles en IT-Core AI.</li>
+        <li>Brindar soporte técnico de nivel básico mediante inteligencia artificial guiada.</li>
+        <li>Registrar, priorizar y resolver tickets escalados al Departamento de Sistemas.</li>
+        <li>Enviar notificaciones operativas relacionadas con solicitudes de acceso y tickets.</li>
+      </ul>
+
+      <h2>4. Derechos del titular</h2>
+      <p>Conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013, como titular puedes:</p>
+      <ul>
+        <li><strong>Conocer</strong> qué datos tuyos están registrados en la plataforma.</li>
+        <li><strong>Actualizar y rectificar</strong> información incompleta o inexacta.</li>
+        <li><strong>Solicitar la supresión</strong> de tus datos o revocar la autorización cuando no exista deber legal u operativo de conservarlos.</li>
+      </ul>
+
+      <h2>5. Tiempos de retención y eliminación</h2>
+      <ul>
+        <li><strong>Solicitudes de acceso cerradas:</strong> hasta 90 días calendario después de ser atendidas.</li>
+        <li><strong>Tickets resueltos:</strong> conservación operativa de 6 a 12 meses; luego se eliminan o anonimizan nombre y correo.</li>
+      </ul>
+
+      <h2>6. Proveedores y seguridad</h2>
+      <p>
+        La plataforma opera sobre infraestructura en la nube de <strong>Cloudflare</strong> (hosting y funciones), <strong>Supabase</strong> (base de datos con autenticación y políticas RLS), <strong>Google AI Studio / Gemini</strong> (procesamiento de diagnóstico nivel 1) y <strong>n8n Cloud</strong> (notificaciones por correo). El acceso administrativo está restringido por roles.
+      </p>
+    </article>
+  </main>
+
+</body>
+</html>
