@@ -5,9 +5,18 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 window.sb = supabaseClient;
 
 const PRIVACY_POLICY_VERSION = 'v1.0';
+const TICKET_RETENTION_DAYS = 180;
 
 let conversationHistory = [];
 let isRedirectingToLogin = false;
+
+/* ================= HIGIENE / PRIVACIDAD ================= */
+function redactSensitiveText(text) {
+  if (!text) return '';
+  return text
+    .replace(/\b(clave|contrase[nñ]a|password|pass|pwd|token|api[_-]?key)\s*[:=]\s*\S+/gi, '$1: [REDACTADO]')
+    .replace(/\b(sb_publishable_|eyJ)[A-Za-z0-9._-]{10,}\b/g, '[TOKEN_REDACTADO]');
+}
 
 /* ================= SESIÓN / NAVEGACIÓN ================= */
 async function handleLogout() {
@@ -199,7 +208,7 @@ async function submitTicket(e) {
   const name = document.getElementById('empName').value.trim();
   const area = document.getElementById('empArea').value;
   const email = document.getElementById('empEmail').value.trim();
-  const shortIssue = document.getElementById('empIssue').value.trim();
+  const shortIssue = redactSensitiveText(document.getElementById('empIssue').value.trim());
   const privacyAccepted = Boolean(document.getElementById('ticketPrivacy')?.checked);
 
   if (!privacyAccepted) {
@@ -208,7 +217,7 @@ async function submitTicket(e) {
   }
 
   const chatLog = conversationHistory
-    .map((m) => `${m.role === 'user' ? 'Usuario' : 'IA'}: ${m.content}`)
+    .map((m) => `${m.role === 'user' ? 'Usuario' : 'IA'}: ${redactSensitiveText(m.content)}`)
     .join('\n');
 
   const summary = `Resumen: ${shortIssue}${chatLog ? `\n\n${chatLog}` : ''}`;
@@ -359,9 +368,16 @@ async function loadAdminTickets() {
 }
 
 async function markResolved(id) {
+  const now = new Date();
+  const retentionUntil = new Date(now.getTime() + TICKET_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+
   const { error } = await supabaseClient
     .from('tickets')
-    .update({ status: 'Resuelto' })
+    .update({
+      status: 'Resuelto',
+      resolved_at: now.toISOString(),
+      retention_until: retentionUntil.toISOString()
+    })
     .eq('id', id);
 
   if (!error) loadAdminTickets();
