@@ -126,7 +126,7 @@
           <img src="imagenes/08_icono_rapidez.webp" alt="" loading="lazy" />
         </div>
         <div class="stat-info">
-          <h4>&lt; 2 min</h4>
+          <h4>menos de 2 min</h4>
           <span>Tiempo promedio de diagnóstico</span>
         </div>
       </div>
@@ -152,6 +152,10 @@
       </div>
     </section>
   </main>
+
+  <footer style="text-align: center; padding: 1.5rem 1rem 2.25rem; font-size: 0.82rem; color: var(--text-muted);">
+    IT-Core AI · <a href="privacidad.html" target="_blank" style="color: var(--primary-blue); font-weight: 600; text-decoration: underline;">Política de Privacidad y Tratamiento de Datos (Ley 1581)</a>
+  </footer>
 
   <!-- Modal para crear ticket cuando la IA no basta -->
   <div class="modal-backdrop" id="ticketModal">
@@ -184,6 +188,16 @@
           <label for="empIssue">Resumen breve del problema</label>
           <input type="text" id="empIssue" maxlength="120" placeholder="Ej: Stawikon se quedó pegado en el escritorio remoto" required />
         </div>
+
+        <div class="form-group" style="display: flex; gap: 0.55rem; align-items: flex-start; margin-top: 0.5rem;">
+          <input type="checkbox" id="ticketPrivacy" required style="width: auto; margin-top: 0.2rem; accent-color: var(--primary-blue); cursor: pointer;" />
+          <label for="ticketPrivacy" style="font-weight: 400; font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; margin: 0; cursor: pointer;">
+            Autorizo enviar mis datos y el historial del chat a Sistemas según la
+            <a href="privacidad.html" target="_blank" style="color: var(--primary-blue); font-weight: 600; text-decoration: underline;">Política de Privacidad</a>.
+            No incluyas contraseñas ni datos sensibles.
+          </label>
+        </div>
+
         <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
           <button type="button" class="btn-outline" onclick="closeTicketModal()">Cancelar</button>
           <button type="submit" class="btn-primary">Enviar Ticket</button>
