@@ -61,7 +61,7 @@
 <body>
 
   <header class="navbar">
-    <a href="login.html" class="brand">
+    <a href="index.html" id="brandBackLink" class="brand">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.5">
         <rect x="2" y="3" width="20" height="14" rx="2" />
         <path d="M8 21h8M12 17v4" />
@@ -69,7 +69,7 @@
       IT-Core <span>AI</span>
     </a>
     <nav class="nav-links">
-      <a href="login.html" class="btn-outline" style="padding: 0.4rem 0.85rem;">Volver</a>
+      <a href="index.html" id="backBtn" class="btn-outline" style="padding: 0.4rem 0.85rem;">Volver</a>
     </nav>
   </header>
 
@@ -81,7 +81,7 @@
 
       <h2>1. Responsable del tratamiento</h2>
       <p>
-        El responsable del tratamiento de los datos personales recolectados en <strong>IT-Core AI</strong> es el Departamento de Sistemas - Proyecto IT-Core AI (<strong>Razón Social de la Empresa</strong>,<strong>000.000.000-0</strong>). Para consultas o solicitudes de Habeas Data puedes escribir a <strong>departamento.it.core.ia@gmail.com</strong>.
+        El responsable del tratamiento de los datos personales recolectados en <strong>IT-Core AI</strong> es el <strong>Departamento de Sistemas — Proyecto IT-Core AI (Entorno de pruebas / MVP)</strong>. Para consultas o solicitudes de Habeas Data puedes escribir a <strong>departamento.it.core.ia@gmail.com</strong>.
       </p>
 
       <h2>2. Datos que recolectamos</h2>
@@ -124,6 +124,38 @@
       </p>
     </article>
   </main>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get('from');
+      let target = 'index.html';
+
+      if (from === 'login') {
+        target = 'login.html';
+      } else if (document.referrer) {
+        try {
+          const ref = new URL(document.referrer);
+          if (ref.origin === window.location.origin && ref.pathname.endsWith('login.html')) {
+            target = 'login.html';
+          }
+        } catch (_) {}
+      }
+
+      const brandLink = document.getElementById('brandBackLink');
+      const backBtn = document.getElementById('backBtn');
+      if (brandLink) brandLink.href = target;
+      if (backBtn) {
+        backBtn.href = target;
+        backBtn.addEventListener('click', (e) => {
+          if (!from && window.history.length > 1 && document.referrer.startsWith(window.location.origin)) {
+            e.preventDefault();
+            window.history.back();
+          }
+        });
+      }
+    })();
+  </script>
 
 </body>
 </html>
