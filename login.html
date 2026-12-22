@@ -120,6 +120,35 @@
       box-shadow: 0 0 0 3px rgba(0, 71, 204, 0.14);
     }
 
+    .privacy-check {
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+      margin: 0.25rem 0 0.95rem;
+    }
+
+    .privacy-check input[type="checkbox"] {
+      width: auto;
+      margin-top: 0.18rem;
+      accent-color: var(--accent-login);
+      cursor: pointer;
+    }
+
+    .privacy-check label {
+      font-weight: 400;
+      font-size: 0.8rem;
+      color: var(--muted-login);
+      line-height: 1.4;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .privacy-check a {
+      color: var(--accent-login);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
     .actions {
       display: flex;
       flex-direction: column;
@@ -167,6 +196,23 @@
       font-weight: 500;
     }
 
+    .privacy-footer-link {
+      margin-top: 1.1rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted-login);
+    }
+
+    .privacy-footer-link a {
+      color: var(--accent-login);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .privacy-footer-link a:hover {
+      text-decoration: underline;
+    }
+
     .modal-req {
       display: none;
       position: fixed;
@@ -209,6 +255,9 @@
       </div>
     </form>
     <div class="msg-box" id="loginMsg"></div>
+    <div class="privacy-footer-link">
+      Al usar esta plataforma aceptas nuestra <a href="privacidad.html" target="_blank">Política de Privacidad</a> (Ley 1581).
+    </div>
   </div>
 
   <div class="modal-req" id="requestModal">
@@ -238,6 +287,16 @@
           <label for="reqPass">Contraseña que solicita</label>
           <input type="text" id="reqPass" minlength="6" required />
         </div>
+
+        <div class="privacy-check">
+          <input type="checkbox" id="reqPrivacy" required />
+          <label for="reqPrivacy">
+            Autorizo el tratamiento de mis datos según la
+            <a href="privacidad.html" target="_blank">Política de Privacidad</a>
+            (Ley 1581 de 2012).
+          </label>
+        </div>
+
         <div class="actions">
           <button type="submit" class="btn-primary">Enviar solicitud a Sistemas</button>
           <button type="button" class="btn-ghost" id="closeRequestBtn">Cancelar</button>
@@ -327,6 +386,13 @@
       document.getElementById('requestForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const reqMsg = document.getElementById('reqMsg');
+
+        const privacyOk = document.getElementById('reqPrivacy')?.checked;
+        if (!privacyOk) {
+          reqMsg.textContent = 'Debes aceptar la Política de Privacidad para enviar la solicitud.';
+          return;
+        }
+
         reqMsg.textContent = 'Enviando solicitud...';
 
         const payload = {
@@ -334,6 +400,8 @@
           requested_username: normalizeUser(document.getElementById('reqUser').value),
           area: document.getElementById('reqArea').value,
           requested_password_hint: document.getElementById('reqPass').value,
+          privacy_accepted_at: new Date().toISOString(),
+          privacy_policy_version: 'v1.0',
           created_at: new Date().toISOString()
         };
 
