@@ -256,7 +256,7 @@
     </form>
     <div class="msg-box" id="loginMsg"></div>
     <div class="privacy-footer-link">
-      Al usar esta plataforma aceptas nuestra <a href="privacidad.html" target="_blank">Política de Privacidad</a> (Ley 1581).
+      Al usar esta plataforma aceptas nuestra <a href="privacidad.html?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a> (Ley 1581).
     </div>
   </div>
 
@@ -292,7 +292,7 @@
           <input type="checkbox" id="reqPrivacy" required />
           <label for="reqPrivacy">
             Autorizo el tratamiento de mis datos según la
-            <a href="privacidad.html" target="_blank">Política de Privacidad</a>
+            <a href="privacidad.html?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>
             (Ley 1581 de 2012).
           </label>
         </div>
@@ -325,6 +325,49 @@
 
       const normalizeUser = (u) => u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
 
+      function setSessionCookie(active) {
+        const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        if (active) {
+          document.cookie = `itcore_session=1; Path=/; Max-Age=604800; SameSite=Lax${secure}`;
+        } else {
+          document.cookie = `itcore_session=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+        }
+      }
+
+      function hasSessionCookie() {
+        return document.cookie
+          .split(';')
+          .some((part) => part.trim() === 'itcore_session=1');
+      }
+
+      // Si el usuario ya tenía una sesión válida en Supabase, reactivamos la cookie y entramos directo
+      (async () => {
+        if (!sb) return;
+        try {
+          const { data } = await sb.auth.getSession();
+          const user = data?.session?.user;
+          if (!user) {
+            setSessionCookie(false);
+            return;
+          }
+          const { data: profile, error: profileErr } = await sb
+            .from('profiles')
+            .select('role, active')
+            .eq('id', user.id)
+            .maybeSingle();
+
+          if (profileErr || !profile || !profile.active) {
+            setSessionCookie(false);
+            return;
+          }
+
+          setSessionCookie(true);
+          if (hasSessionCookie()) {
+            window.location.replace(profile.role === 'admin' ? '/admin' : '/');
+          }
+        } catch (_) {}
+      })();
+
       const modal = document.getElementById('requestModal');
       const openBtn = document.getElementById('openRequestBtn');
       const closeBtn = document.getElementById('closeRequestBtn');
@@ -355,6 +398,7 @@
 
           const { data, error } = await sb.auth.signInWithPassword({ email: syntheticEmail, password });
           if (error || !data?.user) {
+            setSessionCookie(false);
             msg.textContent = 'Usuario o contraseña incorrectos.';
             return;
           }
@@ -367,17 +411,25 @@
 
           if (profileErr) {
             console.error('Profile query error:', profileErr);
+            setSessionCookie(false);
             msg.textContent = `Error consultando perfil (${profileErr.message}).`;
             return;
           }
 
           if (!profile || !profile.active) {
+            setSessionCookie(false);
             await sb.auth.signOut();
             msg.textContent = 'Tu usuario aún no está habilitado por Sistemas.';
             return;
           }
 
-          window.location.replace(profile.role === 'admin' ? 'admin.html' : 'index.html');
+          setSessionCookie(true);
+          if (!hasSessionCookie()) {
+            msg.textContent = 'Activa las cookies en tu navegador para poder iniciar sesión.';
+            return;
+          }
+
+          window.location.replace(profile.role === 'admin' ? '/admin' : '/');
         } finally {
           btn.disabled = false;
         }

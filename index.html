@@ -7,6 +7,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    html.auth-pending body { display: none !important; }
+  </style>
+  <script>
+    (function () {
+      document.documentElement.classList.add('auth-pending');
+      function clearMarker() {
+        var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = 'itcore_session=; Path=/; Max-Age=0; SameSite=Lax' + secure;
+      }
+      function hasSupabaseToken() {
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (!key || !/^sb-.*-auth-token$/.test(key)) continue;
+            var raw = localStorage.getItem(key);
+            var parsed = raw ? JSON.parse(raw) : null;
+            if (parsed && parsed.access_token) return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+      if (!hasSupabaseToken()) {
+        clearMarker();
+        window.location.replace('/login');
+      }
+    })();
+  </script>
 </head>
 <body>
 

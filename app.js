@@ -19,25 +19,58 @@ function redactSensitiveText(text) {
 }
 
 /* ================= SESIÓN / NAVEGACIÓN ================= */
+function setSessionCookie(active) {
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  if (active) {
+    document.cookie = `itcore_session=1; Path=/; Max-Age=604800; SameSite=Lax${secure}`;
+  } else {
+    document.cookie = `itcore_session=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+  }
+}
+
+function revealProtectedPage() {
+  document.documentElement.classList.remove('auth-pending');
+}
+
+function hasStoredSupabaseToken() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !/^sb-.*-auth-token$/.test(key)) continue;
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && parsed.access_token) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
 async function handleLogout() {
+  setSessionCookie(false);
   try {
     await supabaseClient.auth.signOut();
   } finally {
-    window.location.replace('login.html');
+    window.location.replace('/login');
   }
 }
 
 function redirectToLogin(reason, details) {
-  console.warn('[IT-Core Guard] Redirigiendo a login.html:', reason, details || '');
+  console.warn('[IT-Core Guard] Redirigiendo a /login:', reason, details || '');
+  setSessionCookie(false);
   if (isRedirectingToLogin) return;
   isRedirectingToLogin = true;
-  window.location.replace('login.html');
+  window.location.replace('/login');
 }
 
-async function getSessionWithAuthFallback(timeoutMs = 1800) {
+async function getSessionWithAuthFallback(timeoutMs = 800) {
   const { data, error } = await supabaseClient.auth.getSession();
   if (error) return { session: null, error };
   if (data?.session) return { session: data.session, error: null };
+
+  // Sin token guardado no esperamos al timeout para evitar destellos ni retrasos
+  if (!hasStoredSupabaseToken()) {
+    return { session: null, error: null };
+  }
 
   const session = await new Promise((resolve) => {
     let settled = false;
@@ -93,6 +126,9 @@ async function guardIndexSession() {
     return;
   }
 
+  setSessionCookie(true);
+  revealProtectedPage();
+
   // Mostrar "Salir" y controlar "Acceso Sistemas" según el rol
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) logoutBtn.style.display = 'inline-block';
@@ -118,11 +154,14 @@ async function guardAdminSession() {
   }
 
   if (profile.role !== 'admin') {
-    console.warn('[IT-Core Guard] Usuario sin rol admin intentando entrar a admin.html');
-    window.location.replace('index.html');
+    console.warn('[IT-Core Guard] Usuario sin rol admin intentando entrar a /admin');
+    setSessionCookie(true);
+    window.location.replace('/');
     return false;
   }
 
+  setSessionCookie(true);
+  revealProtectedPage();
   return true;
 }
 
