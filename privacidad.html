@@ -95,6 +95,55 @@
         font-size: 1.45rem;
       }
     }
+    .policy-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.1rem;
+    }
+    .policy-toc {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+    .policy-toc strong {
+      display: block;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+    .policy-toc ol {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.25rem 1.2rem;
+    }
+    .policy-toc a {
+      font-size: 0.88rem;
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .policy-toc a:hover {
+      text-decoration: underline;
+    }
+    .policy-card h2[id] {
+      scroll-margin-top: 5rem;
+    }
+    .policy-card a {
+      color: var(--primary-blue);
+      font-weight: 600;
+    }
+    .policy-footer {
+      text-align: center;
+      padding: 0 1rem 2.25rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -116,17 +165,33 @@
     <article class="policy-card">
       <span class="badge-top">Ley 1581 de 2012 · Habeas Data</span>
       <h1>Política de Tratamiento de Datos y Aviso de Privacidad</h1>
-      <p class="policy-meta">Plataforma: IT-Core AI · Versión: <strong>v1.0</strong> · Vigente desde: diciembre de 2026</p>
-
-      <h2>1. Responsable del tratamiento</h2>
-      <p>
-        El responsable del tratamiento de los datos personales recolectados en <strong>IT-Core AI</strong> es el <strong>Departamento de Sistemas — Proyecto IT-Core AI </strong>. Para consultas o solicitudes de Habeas Data puedes escribir a <strong>departamento.it.core.ia@gmail.com</strong>.
+      <p class="policy-meta">
+        <span>Plataforma: <strong>IT-Core AI</strong></span>
+        <span>Versión: <strong>v1.0</strong></span>
+        <span>Vigente desde: diciembre de 2026</span>
       </p>
 
-      <h2>2. Datos que recolectamos</h2>
+      <nav class="policy-toc" aria-label="Contenido de la política">
+        <strong>Contenido</strong>
+        <ol>
+          <li><a href="#responsable">Responsable del tratamiento</a></li>
+          <li><a href="#datos">Datos que recolectamos</a></li>
+          <li><a href="#finalidad">Finalidad del tratamiento</a></li>
+          <li><a href="#derechos">Derechos del titular</a></li>
+          <li><a href="#retencion">Tiempos de retención</a></li>
+          <li><a href="#proveedores">Proveedores y seguridad</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="responsable">1. Responsable del tratamiento</h2>
+      <p>
+        El responsable del tratamiento de los datos personales recolectados en <strong>IT-Core AI</strong> es el <strong>Departamento de Sistemas — Proyecto IT-Core AI</strong>. Para consultas o solicitudes de Habeas Data puedes escribir a <a href="mailto:departamento.it.core.ia@gmail.com">departamento.it.core.ia@gmail.com</a>.
+      </p>
+
+      <h2 id="datos">2. Datos que recolectamos</h2>
       <ul>
-        <li><strong>Solicitud de acceso:</strong> nombre completo, usuario deseado y área o departamento.</li>
-        <li><strong>Escalamiento de tickets:</strong> nombre completo, área, correo de contacto, resumen del problema y el historial de la conversación con el asistente de nivel 1.</li>
+        <li><strong>Solicitud de acceso:</strong> nombre completo, usuario deseado, área o departamento y fecha/versión del consentimiento de privacidad (no se solicitan contraseñas en este formulario).</li>
+        <li><strong>Escalamiento de tickets:</strong> nombre completo, área, correo de contacto, resumen del problema, historial de la conversación con el asistente de nivel 1 y fecha/versión del consentimiento.</li>
         <li><strong>Autenticación interna:</strong> identificador de usuario, rol asignado y estado de la cuenta (activo/inactivo).</li>
       </ul>
 
@@ -134,16 +199,16 @@
         <strong>Importante:</strong> No ingreses contraseñas reales, datos financieros, información clínica ni datos sensibles en el chat de diagnóstico ni en el resumen del ticket.
       </div>
 
-      <h2>3. Finalidad del tratamiento</h2>
+      <h2 id="finalidad">3. Finalidad del tratamiento</h2>
       <p>Los datos se usan exclusivamente para:</p>
       <ul>
         <li>Gestionar el acceso interno y la asignación de roles en IT-Core AI.</li>
         <li>Brindar soporte técnico de nivel básico mediante inteligencia artificial guiada.</li>
         <li>Registrar, priorizar y resolver tickets escalados al Departamento de Sistemas.</li>
-        <li>Enviar notificaciones operativas relacionadas con solicitudes de acceso y tickets.</li>
+        <li>Enviar notificaciones operativas por correo cuando se escala un ticket a Sistemas.</li>
       </ul>
 
-      <h2>4. Derechos del titular</h2>
+      <h2 id="derechos">4. Derechos del titular</h2>
       <p>Conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013, como titular puedes:</p>
       <ul>
         <li><strong>Conocer</strong> qué datos tuyos están registrados en la plataforma.</li>
@@ -151,18 +216,22 @@
         <li><strong>Solicitar la supresión</strong> de tus datos o revocar la autorización cuando no exista deber legal u operativo de conservarlos.</li>
       </ul>
 
-      <h2>5. Tiempos de retención y eliminación</h2>
+      <h2 id="retencion">5. Tiempos de retención y eliminación</h2>
       <ul>
         <li><strong>Solicitudes de acceso cerradas:</strong> hasta 90 días calendario después de ser atendidas.</li>
         <li><strong>Tickets resueltos:</strong> conservación operativa de 6 a 12 meses; luego se eliminan o anonimizan nombre y correo.</li>
       </ul>
 
-      <h2>6. Proveedores y seguridad</h2>
+      <h2 id="proveedores">6. Proveedores y seguridad</h2>
       <p>
         La plataforma opera sobre infraestructura en la nube de <strong>Cloudflare</strong> (hosting y funciones), <strong>Supabase</strong> (base de datos con autenticación y políticas RLS), <strong>Google AI Studio / Gemini</strong> (procesamiento de diagnóstico nivel 1) y <strong>Resend</strong> (notificaciones por correo de tickets). El acceso administrativo está restringido por roles.
       </p>
     </article>
   </main>
+
+  <footer class="policy-footer">
+    IT-Core AI · Política de Privacidad v1.0 · Consultas: <a href="mailto:departamento.it.core.ia@gmail.com" style="color: var(--primary-blue); font-weight: 600;">departamento.it.core.ia@gmail.com</a>
+  </footer>
 
   <script>
     (() => {
