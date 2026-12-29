@@ -262,8 +262,8 @@
 
   <div class="modal-req" id="requestModal">
     <div class="auth-card">
-      <h1>Solicitar Acceso</h1>
-      <p>Se enviará una autorización a Sistemas para crear tu usuario y contraseña.</p>
+      <h2>Solicitar Acceso</h2>
+      <p>Se enviará una solicitud a Sistemas para crear tu usuario. Recibirás una contraseña temporal una vez aprobada.</p>
       <form id="requestForm">
         <div class="field">
           <label for="reqName">Nombre completo</label>
@@ -281,12 +281,12 @@
             <option value="Logística y Almacén">Logística y Almacén</option>
             <option value="Ventas / Comercial">Ventas / Comercial</option>
             <option value="Operaciones / Producción">Operaciones / Producción</option>
+            <option value="Otro">Otro</option>
           </select>
         </div>
-        <div class="field">
-          <label for="reqPass">Contraseña que solicita</label>
-          <input type="text" id="reqPass" minlength="6" required />
-        </div>
+        <p style="font-size: 0.8rem; color: var(--muted-login); background: #f8fafc; border: 1px solid var(--border-login); border-radius: 10px; padding: 0.65rem 0.8rem; margin: 0 0 0.9rem;">
+          Por seguridad, no solicitamos contraseñas por este formulario. Sistemas asignará una contraseña temporal al crear tu cuenta.
+        </p>
 
         <div class="privacy-check">
           <input type="checkbox" id="reqPrivacy" required />
@@ -451,17 +451,21 @@
           full_name: document.getElementById('reqName').value.trim(),
           requested_username: normalizeUser(document.getElementById('reqUser').value),
           area: document.getElementById('reqArea').value,
-          requested_password_hint: document.getElementById('reqPass').value,
           privacy_accepted_at: new Date().toISOString(),
           privacy_policy_version: 'v1.0',
           created_at: new Date().toISOString()
         };
 
-        if (sb) {
-          const { error: dbErr } = await sb.from('access_requests').insert(payload);
-          if (dbErr) {
-            reqMsg.textContent = 'No se pudo registrar en Supabase; intentando enviar a n8n...';
-          }
+        if (!sb) {
+          reqMsg.textContent = 'No se pudo conectar con Supabase. Intenta más tarde.';
+          return;
+        }
+
+        const { error: dbErr } = await sb.from('access_requests').insert(payload);
+        if (dbErr) {
+          console.error('Access request DB error:', dbErr);
+          reqMsg.textContent = 'No se pudo registrar la solicitud. Verifica los datos e intenta de nuevo.';
+          return;
         }
 
         try {
@@ -471,11 +475,11 @@
             body: JSON.stringify(payload)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu usuario y contraseña.';
+          reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu cuenta y te asignará una contraseña temporal.';
           e.target.reset();
         } catch (err) {
           console.error('Webhook error:', err);
-          reqMsg.textContent = 'Error enviando a n8n. Verifica que el workflow esté activo.';
+          reqMsg.textContent = 'Solicitud registrada, pero no se pudo enviar la notificación por correo.';
         }
       });
     })();

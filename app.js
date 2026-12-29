@@ -18,6 +18,15 @@ function redactSensitiveText(text) {
     .replace(/\b(sb_publishable_|eyJ)[A-Za-z0-9._-]{10,}\b/g, '[TOKEN_REDACTADO]');
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /* ================= SESIÓN / NAVEGACIÓN ================= */
 function setSessionCookie(active) {
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
@@ -179,13 +188,27 @@ async function handleSendMessage(e) {
   const typingId = appendMessage('Analizando diagnóstico...', 'bot');
 
   try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const accessToken = sessionData?.session?.access_token;
+    if (!accessToken) {
+      redirectToLogin('sin token para /api/chat');
+      return;
+    }
+
     const response = await fetch('/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      },
       body: JSON.stringify({ messages: conversationHistory })
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401 || response.status === 403) {
+      redirectToLogin('sesión rechazada en /api/chat', data);
+      return;
+    }
     if (!response.ok) throw new Error(data.error || 'Error de servidor');
 
     updateMessage(typingId, data.reply);
@@ -193,7 +216,7 @@ async function handleSendMessage(e) {
   } catch (err) {
     updateMessage(
       typingId,
-      '⚠️ Aún no estoy conectado a Cloudflare Functions (si estás probando en local, súbelo a Cloudflare Pages para activar la IA real). Mientras tanto, puedes escalar tu ticket abajo.'
+      '⚠️ No pude conectarme con el asistente en este momento. Intenta de nuevo o escala tu ticket abajo.'
     );
   }
 
@@ -289,9 +312,16 @@ async function submitTicket(e) {
   // Enviar notificación por correo a Sistemas vía Cloudflare Function -> n8n
   let mailSent = false;
   try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const accessToken = sessionData?.session?.access_token;
+    const headers = { 'Content-Type': 'application/json' };
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
+
     const notifyRes = await fetch('/api/notify-ticket', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(payload)
     });
     mailSent = notifyRes.ok;
@@ -364,9 +394,23 @@ async function saveAiRules() {
   }
 }
 
+let ticketsClickBound = false;
+
 async function loadAdminTickets() {
   const tbody = document.getElementById('ticketsTableBody');
   if (!tbody) return;
+
+  if (!ticketsClickBound) {
+    tbody.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-ticket-id]');
+      if (!btn) return;
+      const ticketId = Number(btn.dataset.ticketId);
+      if (Number.isInteger(ticketId) && ticketId > 0) {
+        markResolved(ticketId);
+      }
+    });
+    ticketsClickBound = true;
+  }
 
   const { data: tickets, error } = await supabaseClient
     .from('tickets')
@@ -374,7 +418,7 @@ async function loadAdminTickets() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    tbody.innerHTML = `<tr><td colspan="6">Error cargando tickets: ${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6">Error cargando tickets: ${escapeHtml(error.message)}</td></tr>`;
     return;
   }
 
@@ -385,24 +429,32 @@ async function loadAdminTickets() {
   }
 
   tbody.innerHTML = tickets
-    .map(
-      (t) => `
+    .map((t) => {
+      const created = t.created_at ? escapeHtml(new Date(t.created_at).toLocaleString()) : '';
+      const name = escapeHtml(t.employee_name);
+      const area = escapeHtml(t.area);
+      const extension = escapeHtml(t.extension);
+      const diagnosis = escapeHtml(t.diagnosis);
+      const priority = escapeHtml(t.priority);
+      const priorityClass = t.priority === 'Alta' ? 'prio-alta' : 'prio-media';
+      const status = escapeHtml(t.status);
+      const numericId = Number(t.id);
+      const actionHtml =
+        t.status !== 'Resuelto' && Number.isInteger(numericId) && numericId > 0
+          ? `<button type="button" class="btn-outline" data-ticket-id="${numericId}">Marcar Resuelto</button>`
+          : '✅ Cerrado';
+
+      return `
     <tr>
-      <td>${new Date(t.created_at).toLocaleString()}</td>
-      <td><strong>${t.employee_name}</strong><br><small style="color:var(--text-muted)">${t.area} • ${t.extension}</small></td>
-      <td style="max-width:340px; white-space:pre-line; font-size:0.84rem;">${t.diagnosis}</td>
-      <td><span class="badge-priority ${t.priority === 'Alta' ? 'prio-alta' : 'prio-media'}">${t.priority}</span></td>
-      <td>${t.status}</td>
-      <td>
-        ${
-          t.status !== 'Resuelto'
-            ? `<button type="button" class="btn-outline" onclick="markResolved(${t.id})">Marcar Resuelto</button>`
-            : '✅ Cerrado'
-        }
-      </td>
+      <td>${created}</td>
+      <td><strong>${name}</strong><br><small style="color:var(--text-muted)">${area} • ${extension}</small></td>
+      <td style="max-width:340px; white-space:pre-line; font-size:0.84rem;">${diagnosis}</td>
+      <td><span class="badge-priority ${priorityClass}">${priority}</span></td>
+      <td>${status}</td>
+      <td>${actionHtml}</td>
     </tr>
-  `
-    )
+  `;
+    })
     .join('');
 }
 

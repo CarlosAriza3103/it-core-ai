@@ -1,7 +1,28 @@
+import { requireActiveSession } from "./_auth.js";
+
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_LENGTH = 2000;
+
 export async function onRequestPost(context) {
   try {
     const { request, env } = context;
-    const { messages } = await request.json();
+
+    const auth = await requireActiveSession(request, env);
+    if (auth.errorResponse) {
+      return auth.errorResponse;
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "JSON inválido" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const { messages } = body || {};
 
     if (!env.GEMINI_API_KEY) {
       return new Response(
@@ -10,11 +31,30 @@ export async function onRequestPost(context) {
       );
     }
 
-    const safeMessages = Array.isArray(messages) ? messages : [];
+    const rawMessages = Array.isArray(messages) ? messages : [];
+    const safeMessages = rawMessages
+      .slice(-MAX_MESSAGES)
+      .filter(
+        (m) =>
+          m &&
+          (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string" &&
+          m.content.trim().length > 0
+      )
+      .map((m) => ({
+        role: m.role,
+        content: m.content.trim().slice(0, MAX_MESSAGE_LENGTH),
+      }));
+
+    if (safeMessages.length === 0) {
+      return new Response(
+        JSON.stringify({ error: "Se requiere al menos un mensaje válido" }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const lastUserMessage =
-      [...safeMessages]
-        .reverse()
-        .find((m) => m.role === "user")?.content?.trim() || "";
+      [...safeMessages].reverse().find((m) => m.role === "user")?.content || "";
 
     const isAmbiguousShortInput =
       lastUserMessage.length <= 2 &&
@@ -38,27 +78,25 @@ export async function onRequestPost(context) {
 
     let systemRules = fallbackRules;
 
-    if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
-      try {
-        const cfgRes = await fetch(
-          `${env.SUPABASE_URL}/rest/v1/ai_config?id=eq.1&select=system_rules`,
-          {
-            headers: {
-              apikey: env.SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
-            },
-          }
-        );
-        if (cfgRes.ok) {
-          const cfgData = await cfgRes.json();
-          const dbRules = cfgData?.[0]?.system_rules?.trim();
-          if (dbRules) {
-            systemRules = dbRules;
-          }
+    try {
+      const cfgRes = await fetch(
+        `${auth.baseUrl}/rest/v1/ai_config?id=eq.1&select=system_rules`,
+        {
+          headers: {
+            apikey: env.SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${auth.token}`,
+          },
         }
-      } catch (dbErr) {
-        console.warn("No se pudo leer ai_config, usando reglas de respaldo:", dbErr);
+      );
+      if (cfgRes.ok) {
+        const cfgData = await cfgRes.json();
+        const dbRules = cfgData?.[0]?.system_rules?.trim();
+        if (dbRules) {
+          systemRules = dbRules;
+        }
       }
+    } catch (dbErr) {
+      console.warn("No se pudo leer ai_config, usando reglas de respaldo:", dbErr);
     }
 
     const contents = safeMessages.map((m) => ({
@@ -131,7 +169,7 @@ export async function onRequestPost(context) {
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: err.message || "Error interno" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });
