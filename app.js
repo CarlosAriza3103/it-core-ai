@@ -148,6 +148,8 @@ async function guardIndexSession() {
   }
 }
 
+let currentAdminUserId = null;
+
 async function guardAdminSession() {
   const { session, error: sessionError } = await getSessionWithAuthFallback();
 
@@ -169,6 +171,7 @@ async function guardAdminSession() {
     return false;
   }
 
+  currentAdminUserId = session.user.id;
   setSessionCookie(true);
   revealProtectedPage();
   return true;
@@ -351,13 +354,49 @@ async function submitTicket(e) {
 }
 
 /* ================= PANEL ADMIN (SUPABASE AUTH + RLS) ================= */
+const ACCESS_REQUEST_RETENTION_DAYS = 90;
+let adminTabsBound = false;
+
+function switchAdminTab(tabName) {
+  const panels = {
+    tickets: document.getElementById('tabTickets'),
+    requests: document.getElementById('tabRequests'),
+    users: document.getElementById('tabUsers')
+  };
+
+  Object.entries(panels).forEach(([key, el]) => {
+    if (el) el.style.display = key === tabName ? 'block' : 'none';
+  });
+
+  document.querySelectorAll('.admin-tab[data-admin-tab]').forEach((btn) => {
+    const active = btn.dataset.adminTab === tabName;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+}
+
+function bindAdminTabs() {
+  if (adminTabsBound) return;
+  document.querySelectorAll('.admin-tab[data-admin-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchAdminTab(btn.dataset.adminTab);
+    });
+  });
+  adminTabsBound = true;
+}
+
 async function showAdminDashboard() {
   const dashboard = document.getElementById('dashboardSection');
   const logoutBtn = document.getElementById('logoutBtn');
   if (dashboard) dashboard.style.display = 'block';
   if (logoutBtn) logoutBtn.style.display = 'inline-block';
-  await loadAiRules();
-  await loadAdminTickets();
+  bindAdminTabs();
+  await Promise.all([
+    loadAiRules(),
+    loadAdminTickets(),
+    loadAdminAccessRequests(),
+    loadAdminUsers()
+  ]);
 }
 
 async function adminLogout() {
@@ -472,6 +511,180 @@ async function markResolved(id) {
     .eq('id', id);
 
   if (!error) loadAdminTickets();
+}
+
+let requestsClickBound = false;
+
+async function loadAdminAccessRequests() {
+  const tbody = document.getElementById('accessRequestsTableBody');
+  if (!tbody) return;
+
+  if (!requestsClickBound) {
+    tbody.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-request-id][data-request-action]');
+      if (!btn) return;
+      const requestId = btn.dataset.requestId;
+      const nextStatus = btn.dataset.requestAction;
+      if (requestId && (nextStatus === 'approved' || nextStatus === 'rejected')) {
+        updateAccessRequestStatus(requestId, nextStatus);
+      }
+    });
+    requestsClickBound = true;
+  }
+
+  const { data: requests, error } = await supabaseClient
+    .from('access_requests')
+    .select('id, created_at, full_name, requested_username, area, status, privacy_accepted_at, privacy_policy_version')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="6">Error cargando solicitudes: ${escapeHtml(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!requests || requests.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay solicitudes registradas todavía.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = requests
+    .map((r) => {
+      const created = r.created_at ? escapeHtml(new Date(r.created_at).toLocaleString()) : '';
+      const fullName = escapeHtml(r.full_name);
+      const reqUser = escapeHtml(r.requested_username);
+      const area = escapeHtml(r.area);
+      const statusMap = {
+        pending: { label: 'Pendiente', cls: 'badge-warn' },
+        approved: { label: 'Aprobada', cls: 'badge-ok' },
+        rejected: { label: 'Rechazada', cls: 'badge-danger' }
+      };
+      const st = statusMap[r.status] || { label: escapeHtml(r.status), cls: 'badge-warn' };
+      const privacy = r.privacy_accepted_at
+        ? `Aceptada (${escapeHtml(r.privacy_policy_version || 'v1.0')})`
+        : 'Sin registro';
+      const safeId = escapeHtml(r.id);
+      const actions =
+        r.status === 'pending'
+          ? `<div class="admin-actions-row">
+               <button type="button" class="btn-outline" data-request-id="${safeId}" data-request-action="approved">Aprobar</button>
+               <button type="button" class="btn-outline" data-request-id="${safeId}" data-request-action="rejected">Rechazar</button>
+             </div>`
+          : 'Procesada';
+
+      return `
+    <tr>
+      <td>${created}</td>
+      <td><strong>${fullName}</strong><br><small style="color:var(--text-muted)">@${reqUser}</small></td>
+      <td>${area}</td>
+      <td><span class="badge-status ${st.cls}">${st.label}</span></td>
+      <td>${privacy}</td>
+      <td>${actions}</td>
+    </tr>
+  `;
+    })
+    .join('');
+}
+
+async function updateAccessRequestStatus(id, status) {
+  const now = new Date();
+  const retentionUntil = new Date(now.getTime() + ACCESS_REQUEST_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+
+  const { error } = await supabaseClient
+    .from('access_requests')
+    .update({
+      status,
+      processed_at: now.toISOString(),
+      retention_until: retentionUntil.toISOString()
+    })
+    .eq('id', id);
+
+  if (error) {
+    alert('Error actualizando solicitud: ' + error.message);
+    return;
+  }
+
+  await loadAdminAccessRequests();
+}
+
+let usersClickBound = false;
+
+async function loadAdminUsers() {
+  const tbody = document.getElementById('usersTableBody');
+  if (!tbody) return;
+
+  if (!usersClickBound) {
+    tbody.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-user-id][data-next-active]');
+      if (!btn) return;
+      const userId = btn.dataset.userId;
+      const nextActive = btn.dataset.nextActive === 'true';
+      if (userId) {
+        toggleUserActive(userId, nextActive);
+      }
+    });
+    usersClickBound = true;
+  }
+
+  const { data: users, error } = await supabaseClient
+    .from('profiles')
+    .select('id, username, full_name, area, role, active, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="6">Error cargando usuarios: ${escapeHtml(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!users || users.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay usuarios registrados.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = users
+    .map((u) => {
+      const username = escapeHtml(u.username);
+      const fullName = escapeHtml(u.full_name);
+      const area = escapeHtml(u.area);
+      const roleLabel = u.role === 'admin' ? 'Admin' : 'Empleado';
+      const activeBadge = u.active
+        ? '<span class="badge-status badge-ok">Activo</span>'
+        : '<span class="badge-status badge-danger">Inactivo</span>';
+      const isSelf = currentAdminUserId && u.id === currentAdminUserId;
+      const safeId = escapeHtml(u.id);
+      const actionHtml = isSelf
+        ? '<small style="color:var(--text-muted)">Tu cuenta</small>'
+        : `<button type="button" class="btn-outline" data-user-id="${safeId}" data-next-active="${u.active ? 'false' : 'true'}">${
+            u.active ? 'Desactivar' : 'Activar'
+          }</button>`;
+
+      return `
+    <tr>
+      <td><strong>${username}</strong></td>
+      <td>${fullName}</td>
+      <td>${area}</td>
+      <td>${roleLabel}</td>
+      <td>${activeBadge}</td>
+      <td>${actionHtml}</td>
+    </tr>
+  `;
+    })
+    .join('');
+}
+
+async function toggleUserActive(userId, active) {
+  const { error } = await supabaseClient
+    .from('profiles')
+    .update({ active })
+    .eq('id', userId);
+
+  if (error) {
+    alert('Error actualizando estado del usuario: ' + error.message);
+    return;
+  }
+
+  await loadAdminUsers();
 }
 
 // Mantener sesión activa según la vista

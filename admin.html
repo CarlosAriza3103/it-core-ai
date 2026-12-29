@@ -64,7 +64,7 @@
         <div class="admin-head">
           <div>
             <span class="badge-top">Control operativo</span>
-            <h2>Bandeja de Tickets y Configuración IA</h2>
+            <h2>Bandeja de Tickets, Solicitudes y Usuarios</h2>
           </div>
           <button type="button" class="btn-primary" onclick="toggleRulesPanel()">⚙️ Reglas del Cerebro IA</button>
         </div>
@@ -78,22 +78,70 @@
           <button type="button" class="btn-primary" onclick="saveAiRules()">Guardar Reglas en la Nube</button>
         </div>
 
-        <div class="table-scroll">
-          <table class="ticket-table">
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Empleado / Área</th>
-                <th>Diagnóstico IA</th>
-                <th>Urgencia</th>
-                <th>Estado</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody id="ticketsTableBody">
-              <!-- Se llena dinámicamente -->
-            </tbody>
-          </table>
+        <div class="admin-tabs" role="tablist" aria-label="Secciones del panel de Sistemas">
+          <button type="button" class="admin-tab active" role="tab" aria-selected="true" data-admin-tab="tickets">Tickets</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="requests">Solicitudes de Acceso</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="users">Usuarios</button>
+        </div>
+
+        <div id="tabTickets" class="admin-tab-panel">
+          <div class="table-scroll">
+            <table class="ticket-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Empleado / Área</th>
+                  <th>Diagnóstico IA</th>
+                  <th>Urgencia</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="ticketsTableBody">
+                <!-- Se llena dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tabRequests" class="admin-tab-panel" style="display: none;">
+          <div class="table-scroll">
+            <table class="ticket-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Nombre / Usuario</th>
+                  <th>Área</th>
+                  <th>Estado</th>
+                  <th>Privacidad</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="accessRequestsTableBody">
+                <!-- Se llena dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tabUsers" class="admin-tab-panel" style="display: none;">
+          <div class="table-scroll">
+            <table class="ticket-table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Nombre completo</th>
+                  <th>Área</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <!-- Se llena dinámicamente -->
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
