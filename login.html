@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Inicia sesión en IT-Core AI para acceder a la mesa de ayuda técnica con inteligencia artificial." />
+  <meta property="og:title" content="IT-Core AI | Iniciar Sesión" />
+  <meta property="og:description" content="Portal corporativo de soporte técnico nivel 1 con IA." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="canonical" href="https://it-core-ai.pages.dev/login" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
   <title>IT-Core AI | Iniciar Sesión</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -196,6 +205,45 @@
       font-weight: 500;
     }
 
+    .msg-box.msg-error { color: #b91c1c; }
+    .msg-box.msg-success { color: #15803d; }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.35rem;
+      margin: 0;
+      color: var(--ink-login);
+      letter-spacing: -0.02em;
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: 1px solid var(--border-login);
+      color: var(--muted-login);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close-btn:hover {
+      background: #f1f5f9;
+      color: var(--ink-login);
+    }
+
     .privacy-footer-link {
       margin-top: 1.1rem;
       text-align: center;
@@ -246,7 +294,7 @@
   </style>
 </head>
 <body>
-  <div class="auth-card">
+  <main class="auth-card">
     <div class="brand-row">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0047cc" stroke-width="2.4" aria-hidden="true">
         <rect x="2" y="3" width="20" height="14" rx="2" />
@@ -271,15 +319,18 @@
         <button type="button" class="btn-ghost" id="openRequestBtn">Solicitar creación de usuario por correo</button>
       </div>
     </form>
-    <div class="msg-box" id="loginMsg"></div>
+    <div class="msg-box" id="loginMsg" role="status" aria-live="polite"></div>
     <div class="privacy-footer-link">
       Al usar esta plataforma aceptas nuestra <a href="privacidad.html?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a> (Ley 1581).
     </div>
-  </div>
+  </main>
 
-  <div class="modal-req" id="requestModal">
+  <div class="modal-req" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle" aria-hidden="true">
     <div class="auth-card">
-      <h2>Solicitar Acceso</h2>
+      <div class="modal-header">
+        <h2 id="requestModalTitle">Solicitar Acceso</h2>
+        <button type="button" class="modal-close-btn" id="closeRequestXBtn" aria-label="Cerrar">&times;</button>
+      </div>
       <p>Se enviará una solicitud a Sistemas para crear tu usuario. Recibirás una contraseña temporal una vez aprobada.</p>
       <form id="requestForm">
         <div class="field">
@@ -319,7 +370,7 @@
           <button type="button" class="btn-ghost" id="closeRequestBtn">Cancelar</button>
         </div>
       </form>
-      <div class="msg-box" id="reqMsg"></div>
+      <div class="msg-box" id="reqMsg" role="status" aria-live="polite"></div>
     </div>
   </div>
 
@@ -388,11 +439,40 @@
       const modal = document.getElementById('requestModal');
       const openBtn = document.getElementById('openRequestBtn');
       const closeBtn = document.getElementById('closeRequestBtn');
+      const closeXBtn = document.getElementById('closeRequestXBtn');
+      const firstModalField = document.getElementById('reqName');
 
-      openBtn.addEventListener('click', () => modal.classList.add('open'));
-      closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+      function setMsg(el, text, type = 'info') {
+        if (!el) return;
+        el.textContent = text;
+        el.classList.remove('msg-error', 'msg-success');
+        if (type === 'error') el.classList.add('msg-error');
+        if (type === 'success') el.classList.add('msg-success');
+      }
+
+      function openModal() {
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => firstModalField?.focus(), 0);
+      }
+
+      function closeModal() {
+        if (!modal.classList.contains('open')) return;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        openBtn?.focus();
+      }
+
+      openBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      closeXBtn?.addEventListener('click', closeModal);
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.remove('open');
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+          closeModal();
+        }
       });
 
       document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -401,12 +481,12 @@
         const btn = document.getElementById('loginBtn');
 
         if (!sb) {
-          msg.textContent = 'Configura SUPABASE_URL y SUPABASE_ANON_KEY en login.html.';
+          setMsg(msg, 'Configura SUPABASE_URL y SUPABASE_ANON_KEY en login.html.', 'error');
           return;
         }
 
         btn.disabled = true;
-        msg.textContent = 'Validando credenciales...';
+        setMsg(msg, 'Validando credenciales...', 'info');
 
         try {
           const user = normalizeUser(document.getElementById('username').value);
@@ -416,7 +496,7 @@
           const { data, error } = await sb.auth.signInWithPassword({ email: syntheticEmail, password });
           if (error || !data?.user) {
             setSessionCookie(false);
-            msg.textContent = 'Usuario o contraseña incorrectos.';
+            setMsg(msg, 'Usuario o contraseña incorrectos.', 'error');
             return;
           }
 
@@ -429,20 +509,20 @@
           if (profileErr) {
             console.error('Profile query error:', profileErr);
             setSessionCookie(false);
-            msg.textContent = `Error consultando perfil (${profileErr.message}).`;
+            setMsg(msg, `Error consultando perfil (${profileErr.message}).`, 'error');
             return;
           }
 
           if (!profile || !profile.active) {
             setSessionCookie(false);
             await sb.auth.signOut();
-            msg.textContent = 'Tu usuario aún no está habilitado por Sistemas.';
+            setMsg(msg, 'Tu usuario aún no está habilitado por Sistemas.', 'error');
             return;
           }
 
           setSessionCookie(true);
           if (!hasSessionCookie()) {
-            msg.textContent = 'Activa las cookies en tu navegador para poder iniciar sesión.';
+            setMsg(msg, 'Activa las cookies en tu navegador para poder iniciar sesión.', 'error');
             return;
           }
 
@@ -458,11 +538,11 @@
 
         const privacyOk = document.getElementById('reqPrivacy')?.checked;
         if (!privacyOk) {
-          reqMsg.textContent = 'Debes aceptar la Política de Privacidad para enviar la solicitud.';
+          setMsg(reqMsg, 'Debes aceptar la Política de Privacidad para enviar la solicitud.', 'error');
           return;
         }
 
-        reqMsg.textContent = 'Enviando solicitud...';
+        setMsg(reqMsg, 'Enviando solicitud...', 'info');
 
         const payload = {
           full_name: document.getElementById('reqName').value.trim(),
@@ -474,14 +554,14 @@
         };
 
         if (!sb) {
-          reqMsg.textContent = 'No se pudo conectar con Supabase. Intenta más tarde.';
+          setMsg(reqMsg, 'No se pudo conectar con Supabase. Intenta más tarde.', 'error');
           return;
         }
 
         const { error: dbErr } = await sb.from('access_requests').insert(payload);
         if (dbErr) {
           console.error('Access request DB error:', dbErr);
-          reqMsg.textContent = 'No se pudo registrar la solicitud. Verifica los datos e intenta de nuevo.';
+          setMsg(reqMsg, 'No se pudo registrar la solicitud. Verifica los datos e intenta de nuevo.', 'error');
           return;
         }
 
@@ -492,11 +572,11 @@
             body: JSON.stringify(payload)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          reqMsg.textContent = 'Solicitud enviada. Sistemas creará tu cuenta y te asignará una contraseña temporal.';
+          setMsg(reqMsg, 'Solicitud enviada. Sistemas creará tu cuenta y te asignará una contraseña temporal.', 'success');
           e.target.reset();
         } catch (err) {
           console.error('Webhook error:', err);
-          reqMsg.textContent = 'Solicitud registrada, pero no se pudo enviar la notificación por correo.';
+          setMsg(reqMsg, 'Solicitud registrada, pero no se pudo enviar la notificación por correo.', 'error');
         }
       });
     })();
