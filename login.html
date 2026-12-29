@@ -379,7 +379,6 @@
     (() => {
       const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
-      const N8N_ACCESS_WEBHOOK = 'https://carlos304.app.n8n.cloud/webhook/it-core-access';
       const INTERNAL_DOMAIN = 'usuarios.itcore.internal';
 
       let sb = null;
@@ -535,14 +534,13 @@
       document.getElementById('requestForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const reqMsg = document.getElementById('reqMsg');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
 
         const privacyOk = document.getElementById('reqPrivacy')?.checked;
         if (!privacyOk) {
           setMsg(reqMsg, 'Debes aceptar la Política de Privacidad para enviar la solicitud.', 'error');
           return;
         }
-
-        setMsg(reqMsg, 'Enviando solicitud...', 'info');
 
         const payload = {
           full_name: document.getElementById('reqName').value.trim(),
@@ -553,30 +551,35 @@
           created_at: new Date().toISOString()
         };
 
+        if (!payload.requested_username || payload.requested_username.length < 3) {
+          setMsg(reqMsg, 'El usuario deseado debe tener al menos 3 caracteres válidos.', 'error');
+          return;
+        }
+
         if (!sb) {
           setMsg(reqMsg, 'No se pudo conectar con Supabase. Intenta más tarde.', 'error');
           return;
         }
 
-        const { error: dbErr } = await sb.from('access_requests').insert(payload);
-        if (dbErr) {
-          console.error('Access request DB error:', dbErr);
-          setMsg(reqMsg, 'No se pudo registrar la solicitud. Verifica los datos e intenta de nuevo.', 'error');
-          return;
-        }
+        if (submitBtn) submitBtn.disabled = true;
+        setMsg(reqMsg, 'Registrando solicitud...', 'info');
 
         try {
-          const res = await fetch(N8N_ACCESS_WEBHOOK, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          setMsg(reqMsg, 'Solicitud enviada. Sistemas creará tu cuenta y te asignará una contraseña temporal.', 'success');
+          const { error: dbErr } = await sb.from('access_requests').insert(payload);
+          if (dbErr) {
+            console.error('Access request DB error:', dbErr);
+            setMsg(reqMsg, 'No se pudo registrar la solicitud. Verifica los datos e intenta de nuevo.', 'error');
+            return;
+          }
+
+          setMsg(
+            reqMsg,
+            'Solicitud enviada correctamente. Sistemas la revisará en el panel y creará tu usuario con una contraseña temporal.',
+            'success'
+          );
           e.target.reset();
-        } catch (err) {
-          console.error('Webhook error:', err);
-          setMsg(reqMsg, 'Solicitud registrada, pero no se pudo enviar la notificación por correo.', 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
         }
       });
     })();

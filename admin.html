@@ -131,6 +131,10 @@
         </div>
 
         <div id="tabUsers" class="admin-tab-panel" style="display: none;">
+          <div class="admin-toolbar">
+            <p class="admin-toolbar-note">Crea cuentas nuevas o gestiona el estado activo de los usuarios existentes.</p>
+            <button type="button" class="btn-primary" id="openCreateUserBtn">+ Crear usuario</button>
+          </div>
           <div class="table-scroll">
             <table class="ticket-table">
               <thead>
@@ -153,6 +157,78 @@
 
     </div>
   </main>
+
+  <div class="modal-backdrop" id="createUserModal" role="dialog" aria-modal="true" aria-labelledby="createUserModalTitle" aria-hidden="true">
+    <div class="modal-card admin-modal-card">
+      <div class="admin-modal-header">
+        <h2 id="createUserModalTitle">Crear usuario en Supabase</h2>
+        <button type="button" class="admin-modal-close" id="closeCreateUserXBtn" aria-label="Cerrar">&times;</button>
+      </div>
+      <p id="createUserSubtitle" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.1rem;">
+        La cuenta se crea confirmada al instante en Supabase Auth y en <code>public.profiles</code>.
+      </p>
+
+      <form id="createUserForm">
+        <input type="hidden" id="cuRequestId" value="" />
+        <div class="form-group">
+          <label for="cuFullName">Nombre completo</label>
+          <input type="text" id="cuFullName" placeholder="Ej: María Rodríguez" required maxlength="150" />
+        </div>
+        <div class="form-group">
+          <label for="cuUsername">Usuario (sin correo)</label>
+          <input type="text" id="cuUsername" placeholder="Ej: mrodriguez" required minlength="3" maxlength="40" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="cuArea">Área o Departamento</label>
+          <select id="cuArea" required>
+            <option value="">Selecciona un área...</option>
+            <option value="Administración / Contabilidad">Administración / Contabilidad</option>
+            <option value="Logística y Almacén">Logística y Almacén</option>
+            <option value="Ventas / Comercial">Ventas / Comercial</option>
+            <option value="Operaciones / Producción">Operaciones / Producción</option>
+            <option value="Sistemas/IT">Sistemas/IT</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cuRole">Rol</label>
+          <select id="cuRole" required>
+            <option value="employee">Empleado</option>
+            <option value="admin">Administrador (Sistemas)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cuPassword">Contraseña temporal inicial</label>
+          <div class="password-row">
+            <input type="text" id="cuPassword" minlength="8" maxlength="128" required autocomplete="new-password" />
+            <button type="button" class="btn-outline" id="cuGenerateBtn">Generar</button>
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.78rem;">Mínimo 8 caracteres. Podrás copiarla una sola vez después de crear el usuario.</small>
+        </div>
+        <div id="cuMsg" class="admin-msg-box" role="status" aria-live="polite"></div>
+        <div style="display: flex; gap: 0.65rem; justify-content: flex-end; margin-top: 1.1rem;">
+          <button type="button" class="btn-outline" id="closeCreateUserBtn">Cancelar</button>
+          <button type="submit" class="btn-primary" id="cuSubmitBtn">Crear usuario</button>
+        </div>
+      </form>
+
+      <div id="createUserResult" style="display: none;">
+        <div class="creds-box">
+          <p style="font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✅ Usuario creado correctamente</p>
+          <p style="margin: 0.25rem 0;"><strong>Usuario:</strong> <code id="resUsername"></code></p>
+          <p style="margin: 0.25rem 0;"><strong>Contraseña temporal:</strong> <code id="resPassword"></code></p>
+          <p style="margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--text-muted);">
+            Comparte estas credenciales por un canal seguro con el empleado. No se vuelven a mostrar al cerrar esta ventana.
+          </p>
+        </div>
+        <div id="resCopyMsg" class="admin-msg-box" role="status" aria-live="polite"></div>
+        <div style="display: flex; gap: 0.65rem; justify-content: flex-end; margin-top: 1rem;">
+          <button type="button" class="btn-outline" id="cuCopyCredsBtn">Copiar credenciales</button>
+          <button type="button" class="btn-primary" id="cuDoneBtn">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="footer-inner">

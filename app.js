@@ -312,7 +312,7 @@ async function submitTicket(e) {
     return;
   }
 
-  // Enviar notificación por correo a Sistemas vía Cloudflare Function -> n8n
+  // Enviar notificación por correo a Sistemas vía Cloudflare Function -> Resend
   let mailSent = false;
   try {
     const { data: sessionData } = await supabaseClient.auth.getSession();
@@ -391,6 +391,7 @@ async function showAdminDashboard() {
   if (dashboard) dashboard.style.display = 'block';
   if (logoutBtn) logoutBtn.style.display = 'inline-block';
   bindAdminTabs();
+  bindCreateUserModal();
   await Promise.all([
     loadAiRules(),
     loadAdminTickets(),
@@ -514,6 +515,7 @@ async function markResolved(id) {
 }
 
 let requestsClickBound = false;
+let accessRequestsCache = new Map();
 
 async function loadAdminAccessRequests() {
   const tbody = document.getElementById('accessRequestsTableBody');
@@ -524,9 +526,21 @@ async function loadAdminAccessRequests() {
       const btn = event.target.closest('button[data-request-id][data-request-action]');
       if (!btn) return;
       const requestId = btn.dataset.requestId;
-      const nextStatus = btn.dataset.requestAction;
-      if (requestId && (nextStatus === 'approved' || nextStatus === 'rejected')) {
-        updateAccessRequestStatus(requestId, nextStatus);
+      const action = btn.dataset.requestAction;
+      if (!requestId) return;
+
+      if (action === 'approve-create') {
+        const reqData = accessRequestsCache.get(requestId);
+        if (reqData) {
+          openCreateUserModal({
+            requestId: reqData.id,
+            fullName: reqData.full_name,
+            username: reqData.requested_username,
+            area: reqData.area
+          });
+        }
+      } else if (action === 'rejected') {
+        updateAccessRequestStatus(requestId, 'rejected');
       }
     });
     requestsClickBound = true;
@@ -541,6 +555,9 @@ async function loadAdminAccessRequests() {
     tbody.innerHTML = `<tr><td colspan="6">Error cargando solicitudes: ${escapeHtml(error.message)}</td></tr>`;
     return;
   }
+
+  accessRequestsCache = new Map();
+  (requests || []).forEach((r) => accessRequestsCache.set(r.id, r));
 
   if (!requests || requests.length === 0) {
     tbody.innerHTML =
@@ -567,8 +584,8 @@ async function loadAdminAccessRequests() {
       const actions =
         r.status === 'pending'
           ? `<div class="admin-actions-row">
-               <button type="button" class="btn-outline" data-request-id="${safeId}" data-request-action="approved">Aprobar</button>
-               <button type="button" class="btn-outline" data-request-id="${safeId}" data-request-action="rejected">Rechazar</button>
+               <button type="button" class="btn-primary" style="padding:0.35rem 0.7rem; font-size:0.8rem;" data-request-id="${safeId}" data-request-action="approve-create">Aprobar y crear</button>
+               <button type="button" class="btn-outline" style="padding:0.35rem 0.7rem; font-size:0.8rem;" data-request-id="${safeId}" data-request-action="rejected">Rechazar</button>
              </div>`
           : 'Procesada';
 
@@ -685,6 +702,201 @@ async function toggleUserActive(userId, active) {
   }
 
   await loadAdminUsers();
+}
+
+let createUserModalBound = false;
+let lastCreatedCredentialsText = '';
+let lastFocusedBeforeCreateModal = null;
+
+function generateAdminTempPassword(length = 14) {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%-_';
+  const bytes = new Uint8Array(length);
+  window.crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    out += alphabet[bytes[i] % alphabet.length];
+  }
+  return out;
+}
+
+function setAdminMsg(el, text, type = 'info') {
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('msg-error', 'msg-success');
+  if (type === 'error') el.classList.add('msg-error');
+  if (type === 'success') el.classList.add('msg-success');
+}
+
+function ensureAreaOption(selectEl, areaValue) {
+  if (!selectEl || !areaValue) return;
+  const exists = Array.from(selectEl.options).some((opt) => opt.value === areaValue);
+  if (!exists) {
+    const opt = document.createElement('option');
+    opt.value = areaValue;
+    opt.textContent = areaValue;
+    selectEl.appendChild(opt);
+  }
+  selectEl.value = areaValue;
+}
+
+function openCreateUserModal(prefill = {}) {
+  const modal = document.getElementById('createUserModal');
+  const form = document.getElementById('createUserForm');
+  const result = document.getElementById('createUserResult');
+  const title = document.getElementById('createUserModalTitle');
+  const subtitle = document.getElementById('createUserSubtitle');
+  if (!modal || !form || !result) return;
+
+  lastFocusedBeforeCreateModal = document.activeElement;
+  form.reset();
+  form.style.display = 'block';
+  result.style.display = 'none';
+  lastCreatedCredentialsText = '';
+
+  document.getElementById('cuRequestId').value = prefill.requestId || '';
+  document.getElementById('cuFullName').value = prefill.fullName || '';
+  document.getElementById('cuUsername').value = prefill.username || '';
+  ensureAreaOption(document.getElementById('cuArea'), prefill.area || '');
+  document.getElementById('cuRole').value = 'employee';
+  document.getElementById('cuPassword').value = generateAdminTempPassword(14);
+  setAdminMsg(document.getElementById('cuMsg'), '', 'info');
+  setAdminMsg(document.getElementById('resCopyMsg'), '', 'info');
+
+  if (prefill.requestId) {
+    if (title) title.textContent = 'Aprobar solicitud y crear usuario';
+    if (subtitle) {
+      subtitle.textContent =
+        'Revisa los datos de la solicitud. Al confirmar se creará el usuario en Supabase y la solicitud pasará a Aprobada.';
+    }
+  } else {
+    if (title) title.textContent = 'Crear usuario en Supabase';
+    if (subtitle) {
+      subtitle.textContent =
+        'La cuenta se crea confirmada al instante en Supabase Auth y en public.profiles.';
+    }
+  }
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  setTimeout(() => document.getElementById('cuFullName')?.focus(), 0);
+}
+
+function closeCreateUserModal() {
+  const modal = document.getElementById('createUserModal');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.getElementById('resPassword').textContent = '';
+  lastCreatedCredentialsText = '';
+  if (lastFocusedBeforeCreateModal && typeof lastFocusedBeforeCreateModal.focus === 'function') {
+    lastFocusedBeforeCreateModal.focus();
+  }
+}
+
+async function handleCreateUserSubmit(e) {
+  e.preventDefault();
+  const msgEl = document.getElementById('cuMsg');
+  const submitBtn = document.getElementById('cuSubmitBtn');
+  const form = document.getElementById('createUserForm');
+  const result = document.getElementById('createUserResult');
+
+  const requestId = document.getElementById('cuRequestId').value.trim() || null;
+  const fullName = document.getElementById('cuFullName').value.trim();
+  const username = document.getElementById('cuUsername').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+  const area = document.getElementById('cuArea').value;
+  const role = document.getElementById('cuRole').value;
+  const password = document.getElementById('cuPassword').value;
+
+  if (username.length < 3) {
+    setAdminMsg(msgEl, 'El usuario debe tener al menos 3 caracteres válidos.', 'error');
+    return;
+  }
+
+  if (submitBtn) submitBtn.disabled = true;
+  setAdminMsg(msgEl, 'Creando usuario en Supabase...', 'info');
+
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const accessToken = sessionData?.session?.access_token;
+    if (!accessToken) {
+      redirectToLogin('sin sesión al crear usuario');
+      return;
+    }
+
+    const res = await fetch('/api/admin/create-user', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({
+        request_id: requestId,
+        full_name: fullName,
+        username,
+        area,
+        role,
+        password
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setAdminMsg(msgEl, data?.error || 'No se pudo crear el usuario.', 'error');
+      return;
+    }
+
+    document.getElementById('resUsername').textContent = data.username || username;
+    document.getElementById('resPassword').textContent = data.temp_password || password;
+    lastCreatedCredentialsText =
+      `Acceso IT-Core AI (${window.location.origin}/login)\n` +
+      `Usuario: ${data.username || username}\n` +
+      `Contraseña temporal: ${data.temp_password || password}`;
+
+    form.style.display = 'none';
+    result.style.display = 'block';
+
+    await Promise.all([loadAdminAccessRequests(), loadAdminUsers()]);
+  } catch (err) {
+    setAdminMsg(msgEl, 'Error de red creando usuario. Intenta de nuevo.', 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+function bindCreateUserModal() {
+  if (createUserModalBound) return;
+  const modal = document.getElementById('createUserModal');
+  if (!modal) return;
+
+  document.getElementById('openCreateUserBtn')?.addEventListener('click', () => openCreateUserModal());
+  document.getElementById('closeCreateUserBtn')?.addEventListener('click', closeCreateUserModal);
+  document.getElementById('closeCreateUserXBtn')?.addEventListener('click', closeCreateUserModal);
+  document.getElementById('cuDoneBtn')?.addEventListener('click', closeCreateUserModal);
+  document.getElementById('cuGenerateBtn')?.addEventListener('click', () => {
+    const pwdInput = document.getElementById('cuPassword');
+    if (pwdInput) pwdInput.value = generateAdminTempPassword(14);
+  });
+  document.getElementById('cuCopyCredsBtn')?.addEventListener('click', async () => {
+    const copyMsg = document.getElementById('resCopyMsg');
+    if (!lastCreatedCredentialsText) return;
+    try {
+      await navigator.clipboard.writeText(lastCreatedCredentialsText);
+      setAdminMsg(copyMsg, 'Credenciales copiadas al portapapeles.', 'success');
+    } catch {
+      setAdminMsg(copyMsg, 'No se pudo copiar automáticamente; selecciona y copia los valores.', 'error');
+    }
+  });
+  document.getElementById('createUserForm')?.addEventListener('submit', handleCreateUserSubmit);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeCreateUserModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      closeCreateUserModal();
+    }
+  });
+
+  createUserModalBound = true;
 }
 
 // Mantener sesión activa según la vista
