@@ -140,11 +140,11 @@ async function guardIndexSession() {
 
   // Mostrar "Salir" y controlar "Acceso Sistemas" según el rol
   const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) logoutBtn.style.display = 'inline-block';
+  if (logoutBtn) logoutBtn.classList.remove('is-hidden');
 
   const adminLink = document.querySelector('.btn-admin-link');
   if (adminLink) {
-    adminLink.style.display = profile.role === 'admin' ? 'inline-block' : 'none';
+    adminLink.classList.toggle('is-hidden', profile.role !== 'admin');
   }
 }
 
@@ -223,7 +223,7 @@ async function handleSendMessage(e) {
     );
   }
 
-  document.getElementById('escalationBar').style.display = 'flex';
+  document.getElementById('escalationBar')?.classList.remove('is-hidden');
 }
 
 function quickPrompt(text) {
@@ -256,7 +256,7 @@ function resetChat() {
       ¡Hola! Soy el asistente de Soporte Técnico. Cuéntame qué sucede con tu computador, correo o impresora, o elige una opción rápida abajo.
     </div>
   `;
-  document.getElementById('escalationBar').style.display = 'none';
+  document.getElementById('escalationBar')?.classList.add('is-hidden');
 }
 
 /* ================= CREACIÓN DE TICKETS (SUPABASE + CORREO) ================= */
@@ -350,7 +350,7 @@ async function submitTicket(e) {
       : `✅ Ticket registrado en la base de datos de Sistemas para ${name}, pero la notificación por correo quedó pendiente.`,
     'bot'
   );
-  document.getElementById('escalationBar').style.display = 'none';
+  document.getElementById('escalationBar')?.classList.add('is-hidden');
 }
 
 /* ================= PANEL ADMIN (SUPABASE AUTH + RLS) ================= */
@@ -365,7 +365,7 @@ function switchAdminTab(tabName) {
   };
 
   Object.entries(panels).forEach(([key, el]) => {
-    if (el) el.style.display = key === tabName ? 'block' : 'none';
+    if (el) el.classList.toggle('is-hidden', key !== tabName);
   });
 
   document.querySelectorAll('.admin-tab[data-admin-tab]').forEach((btn) => {
@@ -388,8 +388,8 @@ function bindAdminTabs() {
 async function showAdminDashboard() {
   const dashboard = document.getElementById('dashboardSection');
   const logoutBtn = document.getElementById('logoutBtn');
-  if (dashboard) dashboard.style.display = 'block';
-  if (logoutBtn) logoutBtn.style.display = 'inline-block';
+  if (dashboard) dashboard.classList.remove('is-hidden');
+  if (logoutBtn) logoutBtn.classList.remove('is-hidden');
   bindAdminTabs();
   bindCreateUserModal();
   await Promise.all([
@@ -406,7 +406,7 @@ async function adminLogout() {
 
 function toggleRulesPanel() {
   const panel = document.getElementById('rulesPanel');
-  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  panel.classList.toggle('is-hidden');
 }
 
 async function loadAiRules() {
@@ -464,7 +464,7 @@ async function loadAdminTickets() {
 
   if (!tickets || tickets.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay tickets escalados todavía.</td></tr>';
+      '<tr><td colspan="6" class="table-empty-cell">No hay tickets escalados todavía.</td></tr>';
     return;
   }
 
@@ -487,8 +487,8 @@ async function loadAdminTickets() {
       return `
     <tr>
       <td>${created}</td>
-      <td><strong>${name}</strong><br><small style="color:var(--text-muted)">${area} • ${extension}</small></td>
-      <td style="max-width:340px; white-space:pre-line; font-size:0.84rem;">${diagnosis}</td>
+      <td><strong>${name}</strong><br><small class="table-muted">${area} • ${extension}</small></td>
+      <td class="table-diagnosis-cell">${diagnosis}</td>
       <td><span class="badge-priority ${priorityClass}">${priority}</span></td>
       <td>${status}</td>
       <td>${actionHtml}</td>
@@ -561,7 +561,7 @@ async function loadAdminAccessRequests() {
 
   if (!requests || requests.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay solicitudes registradas todavía.</td></tr>';
+      '<tr><td colspan="6" class="table-empty-cell">No hay solicitudes registradas todavía.</td></tr>';
     return;
   }
 
@@ -584,15 +584,15 @@ async function loadAdminAccessRequests() {
       const actions =
         r.status === 'pending'
           ? `<div class="admin-actions-row">
-               <button type="button" class="btn-primary" style="padding:0.35rem 0.7rem; font-size:0.8rem;" data-request-id="${safeId}" data-request-action="approve-create">Aprobar y crear</button>
-               <button type="button" class="btn-outline" style="padding:0.35rem 0.7rem; font-size:0.8rem;" data-request-id="${safeId}" data-request-action="rejected">Rechazar</button>
+               <button type="button" class="btn-primary btn-table-action" data-request-id="${safeId}" data-request-action="approve-create">Aprobar y crear</button>
+               <button type="button" class="btn-outline btn-table-action" data-request-id="${safeId}" data-request-action="rejected">Rechazar</button>
              </div>`
           : 'Procesada';
 
       return `
     <tr>
       <td>${created}</td>
-      <td><strong>${fullName}</strong><br><small style="color:var(--text-muted)">@${reqUser}</small></td>
+      <td><strong>${fullName}</strong><br><small class="table-muted">@${reqUser}</small></td>
       <td>${area}</td>
       <td><span class="badge-status ${st.cls}">${st.label}</span></td>
       <td>${privacy}</td>
@@ -655,7 +655,7 @@ async function loadAdminUsers() {
 
   if (!users || users.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay usuarios registrados.</td></tr>';
+      '<tr><td colspan="6" class="table-empty-cell">No hay usuarios registrados.</td></tr>';
     return;
   }
 
@@ -671,7 +671,7 @@ async function loadAdminUsers() {
       const isSelf = currentAdminUserId && u.id === currentAdminUserId;
       const safeId = escapeHtml(u.id);
       const actionHtml = isSelf
-        ? '<small style="color:var(--text-muted)">Tu cuenta</small>'
+        ? '<small class="table-muted">Tu cuenta</small>'
         : `<button type="button" class="btn-outline" data-user-id="${safeId}" data-next-active="${u.active ? 'false' : 'true'}">${
             u.active ? 'Desactivar' : 'Activar'
           }</button>`;
@@ -749,8 +749,8 @@ function openCreateUserModal(prefill = {}) {
 
   lastFocusedBeforeCreateModal = document.activeElement;
   form.reset();
-  form.style.display = 'block';
-  result.style.display = 'none';
+  form.classList.remove('is-hidden');
+  result.classList.add('is-hidden');
   lastCreatedCredentialsText = '';
 
   document.getElementById('cuRequestId').value = prefill.requestId || '';
@@ -852,8 +852,8 @@ async function handleCreateUserSubmit(e) {
       `Usuario: ${data.username || username}\n` +
       `Contraseña temporal: ${data.temp_password || password}`;
 
-    form.style.display = 'none';
-    result.style.display = 'block';
+    form.classList.add('is-hidden');
+    result.classList.remove('is-hidden');
 
     await Promise.all([loadAdminAccessRequests(), loadAdminUsers()]);
   } catch (err) {
@@ -899,15 +899,38 @@ function bindCreateUserModal() {
   createUserModalBound = true;
 }
 
+function bindIndexEvents() {
+  document.getElementById('logoutBtn')?.addEventListener('click', handleLogout);
+  document.getElementById('focusChatBtn')?.addEventListener('click', () => {
+    document.getElementById('userInput')?.focus();
+  });
+  document.getElementById('resetChatBtn')?.addEventListener('click', resetChat);
+  document.getElementById('openTicketModalBtn')?.addEventListener('click', openTicketModal);
+  document.getElementById('closeTicketModalBtn')?.addEventListener('click', closeTicketModal);
+  document.getElementById('chatForm')?.addEventListener('submit', handleSendMessage);
+  document.getElementById('ticketForm')?.addEventListener('submit', submitTicket);
+  document.querySelectorAll('[data-quick-prompt]').forEach((card) => {
+    card.addEventListener('click', () => quickPrompt(card.dataset.quickPrompt));
+  });
+}
+
+function bindAdminEvents() {
+  document.getElementById('logoutBtn')?.addEventListener('click', adminLogout);
+  document.getElementById('toggleRulesPanelBtn')?.addEventListener('click', toggleRulesPanel);
+  document.getElementById('saveAiRulesBtn')?.addEventListener('click', saveAiRules);
+}
+
 // Mantener sesión activa según la vista
 window.addEventListener('DOMContentLoaded', async () => {
   if (document.getElementById('dashboardSection')) {
+    bindAdminEvents();
     const ok = await guardAdminSession();
     if (ok) await showAdminDashboard();
     return;
   }
 
   if (document.getElementById('chatMessages')) {
+    bindIndexEvents();
     await guardIndexSession();
   }
 });

@@ -1005,3 +1005,171 @@ body.login-page .auth-card {
   font-size: 0.88rem;
   user-select: all;
 }
+
+/* ================= STRICT CSP UTILITIES ================= */
+html.auth-pending body {
+  display: none !important;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.is-flex {
+  display: flex !important;
+}
+
+.is-block {
+  display: block !important;
+}
+
+.is-inline-block {
+  display: inline-block !important;
+}
+
+.brand-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.btn-logout-nav {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.btn-chat-reset {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.btn-escalate {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.btn-table-action {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.section-sub-flush {
+  margin-bottom: 0;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem 2.25rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.inline-privacy-link {
+  color: var(--primary-blue);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.modal-title-sm {
+  margin-bottom: 0.4rem;
+}
+
+.modal-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 1.2rem;
+}
+
+.modal-desc-admin {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 1.1rem;
+}
+
+.rules-title {
+  margin-bottom: 0.4rem;
+}
+
+.rules-desc {
+  margin-bottom: 1rem;
+}
+
+.privacy-consent-row {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  margin-top: 0.5rem;
+}
+
+.privacy-consent-row input[type="checkbox"] {
+  width: auto;
+  margin-top: 0.2rem;
+  accent-color: var(--primary-blue);
+  cursor: pointer;
+}
+
+.privacy-consent-row label {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin: 0;
+  cursor: pointer;
+}
+
+.modal-actions-end {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.modal-actions-admin {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: flex-end;
+  margin-top: 1.1rem;
+}
+
+.modal-actions-result {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.field-note-muted {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.creds-title {
+  font-weight: 700;
+  color: #166534;
+  margin-bottom: 0.5rem;
+}
+
+.creds-line {
+  margin: 0.25rem 0;
+}
+
+.creds-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.table-empty-cell {
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.table-muted {
+  color: var(--text-muted);
+}
+
+.table-diagnosis-cell {
+  max-width: 340px;
+  white-space: pre-line;
+  font-size: 0.84rem;
+}

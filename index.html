@@ -15,34 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
-  <style>
-    html.auth-pending body { display: none !important; }
-  </style>
-  <script>
-    (function () {
-      document.documentElement.classList.add('auth-pending');
-      function clearMarker() {
-        var secure = window.location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = 'itcore_session=; Path=/; Max-Age=0; SameSite=Lax' + secure;
-      }
-      function hasSupabaseToken() {
-        try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var key = localStorage.key(i);
-            if (!key || !/^sb-.*-auth-token$/.test(key)) continue;
-            var raw = localStorage.getItem(key);
-            var parsed = raw ? JSON.parse(raw) : null;
-            if (parsed && parsed.access_token) return true;
-          }
-        } catch (_) {}
-        return false;
-      }
-      if (!hasSupabaseToken()) {
-        clearMarker();
-        window.location.replace('/login');
-      }
-    })();
-  </script>
+  <script src="auth-guard.js"></script>
 </head>
 <body>
 
@@ -57,8 +30,8 @@
     <nav class="nav-links">
       <a href="index.html" class="active">Mesa de Ayuda</a>
       <a href="#diagnosticos">Diagnóstico Rápido</a>
-      <a href="admin.html" class="btn-admin-link" style="display: none;">Acceso Sistemas</a>
-      <button type="button" class="btn-outline" id="logoutBtn" onclick="handleLogout()" style="padding: 0.35rem 0.7rem; font-size: 0.82rem; display: none;">
+      <a href="admin.html" class="btn-admin-link is-hidden">Acceso Sistemas</a>
+      <button type="button" class="btn-outline btn-logout-nav is-hidden" id="logoutBtn">
         Salir
       </button>
     </nav>
@@ -71,7 +44,7 @@
         <span class="badge-top">SOPORTE TÉCNICO CORPORATIVO</span>
         <h1>Resolvemos tus fallas técnicas que <span>impulsan</span> tu trabajo.</h1>
         <p>Describe el inconveniente con tu equipo, correo o red. Nuestro asistente con IA te guiará paso a paso al instante o generará un ticket prioritario para Sistemas.</p>
-        <button type="button" class="btn-primary" onclick="document.getElementById('userInput').focus()">
+        <button type="button" class="btn-primary" id="focusChatBtn">
           Iniciar diagnóstico ahora &rarr;
         </button>
         <img class="hero-img" src="imagenes/01_soporte_tecnico_persona.webp" alt="Técnico de soporte trabajando con su laptop junto a un servidor" />
@@ -84,7 +57,7 @@
             <span class="status-dot"></span>
             Asistente Virtual IT-Core
           </div>
-          <button type="button" class="btn-outline" onclick="resetChat()" style="padding: 0.3rem 0.65rem; font-size: 0.78rem;">Nuevo chat</button>
+          <button type="button" class="btn-outline btn-chat-reset" id="resetChatBtn">Nuevo chat</button>
         </div>
 
         <div class="chat-messages" id="chatMessages">
@@ -93,14 +66,14 @@
           </div>
         </div>
 
-        <div class="chat-escalation-bar" id="escalationBar" style="display: none;">
+        <div class="chat-escalation-bar is-hidden" id="escalationBar">
           <span>¿El problema continúa después de probar estos pasos?</span>
-          <button type="button" class="btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="openTicketModal()">
+          <button type="button" class="btn-primary btn-escalate" id="openTicketModalBtn">
             Enviar ticket a Sistemas
           </button>
         </div>
 
-        <form class="chat-input-area" onsubmit="handleSendMessage(event)">
+        <form class="chat-input-area" id="chatForm">
           <input type="text" id="userInput" placeholder="Ej: Mi Outlook no recibe correos o dice archivo lleno..." required autocomplete="off" />
           <button type="submit" class="btn-primary" id="sendBtn">Enviar</button>
         </form>
@@ -113,19 +86,19 @@
       <p class="section-sub">Elige una categoría y el asistente inicia el diagnóstico paso a paso.</p>
 
       <div class="quick-grid">
-        <div class="feature-card" onclick="quickPrompt('Mi correo Outlook no abre o me muestra un error de almacenamiento.')">
+        <div class="feature-card" data-quick-prompt="Mi correo Outlook no abre o me muestra un error de almacenamiento.">
           <div class="card-img"><img src="imagenes/02_asistente_mesa_ayuda.webp" alt="Asistente de mesa de ayuda con correo y mensajes" loading="lazy" /></div>
           <h3>Correo y Outlook</h3>
           <p>Problemas al enviar o recibir mensajes, buzones llenos o errores de sincronización.</p>
         </div>
 
-        <div class="feature-card" onclick="quickPrompt('No tengo acceso a internet o a las carpetas compartidas de la red.')">
+        <div class="feature-card" data-quick-prompt="No tengo acceso a internet o a las carpetas compartidas de la red.">
           <div class="card-img"><img src="imagenes/03_red_internet_wifi.webp" alt="Router Wi-Fi, laptop y globo terráqueo" loading="lazy" /></div>
           <h3>Red e Internet</h3>
           <p>Fallas de conexión Wi-Fi, cable de red, acceso a carpetas internas o sistemas.</p>
         </div>
 
-        <div class="feature-card" onclick="quickPrompt('La impresora no imprime o mi computador está muy lento.')">
+        <div class="feature-card" data-quick-prompt="La impresora no imprime o mi computador está muy lento.">
           <div class="card-img"><img src="imagenes/04_equipos_impresoras.webp" alt="Monitor con Windows, tableta e impresora" loading="lazy" /></div>
           <h3>Equipos e Impresoras</h3>
           <p>Atascos de impresión, escáner, lentitud en Windows o fallas en periféricos.</p>
@@ -150,7 +123,7 @@
     <section class="team-section">
       <div>
         <h2 class="section-title">Respaldo directo del equipo de Sistemas</h2>
-        <p class="section-sub" style="margin-bottom:0">Cuando el asistente no alcanza, el equipo de Sistemas recibe tu caso con el diagnóstico completo y lo resuelve sin que tengas que repetir nada.</p>
+        <p class="section-sub section-sub-flush">Cuando el asistente no alcanza, el equipo de Sistemas recibe tu caso con el diagnóstico completo y lo resuelve sin que tengas que repetir nada.</p>
       </div>
       <img src="imagenes/05_equipo_soporte.webp" alt="Equipo de Sistemas: tres técnicos sonriendo" loading="lazy" />
     </section>
@@ -189,18 +162,18 @@
     </section>
   </main>
 
-  <footer style="text-align: center; padding: 1.5rem 1rem 2.25rem; font-size: 0.82rem; color: var(--text-muted);">
-    IT-Core AI · <a href="privacidad.html" target="_blank" rel="noopener noreferrer" style="color: var(--primary-blue); font-weight: 600; text-decoration: underline;">Política de Privacidad y Tratamiento de Datos (Ley 1581)</a>
+  <footer class="site-footer">
+    IT-Core AI · <a href="privacidad.html" target="_blank" rel="noopener noreferrer" class="inline-privacy-link">Política de Privacidad y Tratamiento de Datos (Ley 1581)</a>
   </footer>
 
   <!-- Modal para crear ticket cuando la IA no basta -->
   <div class="modal-backdrop" id="ticketModal">
     <div class="modal-card">
-      <h2 style="margin-bottom: 0.4rem;">Escalar Caso a Sistemas</h2>
-      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+      <h2 class="modal-title-sm">Escalar Caso a Sistemas</h2>
+      <p class="modal-desc">
         La IA ya preparó el diagnóstico técnico de tu conversación. Completa tus datos para asignarlo.
       </p>
-      <form onsubmit="submitTicket(event)">
+      <form id="ticketForm">
         <div class="form-group">
           <label for="empName">Tu Nombre Completo</label>
           <input type="text" id="empName" placeholder="Ej: Carlos Pérez" required />
@@ -225,17 +198,17 @@
           <input type="text" id="empIssue" maxlength="120" placeholder="Ej: Stawikon se quedó pegado en el escritorio remoto" required />
         </div>
 
-        <div class="form-group" style="display: flex; gap: 0.55rem; align-items: flex-start; margin-top: 0.5rem;">
-          <input type="checkbox" id="ticketPrivacy" required style="width: auto; margin-top: 0.2rem; accent-color: var(--primary-blue); cursor: pointer;" />
-          <label for="ticketPrivacy" style="font-weight: 400; font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; margin: 0; cursor: pointer;">
+        <div class="form-group privacy-consent-row">
+          <input type="checkbox" id="ticketPrivacy" required />
+          <label for="ticketPrivacy">
             Autorizo enviar mis datos y el historial del chat a Sistemas según la
-            <a href="privacidad.html" target="_blank" rel="noopener noreferrer" style="color: var(--primary-blue); font-weight: 600; text-decoration: underline;">Política de Privacidad</a>.
+            <a href="privacidad.html" target="_blank" rel="noopener noreferrer" class="inline-privacy-link">Política de Privacidad</a>.
             No incluyas contraseñas ni datos sensibles.
           </label>
         </div>
 
-        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
-          <button type="button" class="btn-outline" onclick="closeTicketModal()">Cancelar</button>
+        <div class="modal-actions-end">
+          <button type="button" class="btn-outline" id="closeTicketModalBtn">Cancelar</button>
           <button type="submit" class="btn-primary">Enviar Ticket</button>
         </div>
       </form>

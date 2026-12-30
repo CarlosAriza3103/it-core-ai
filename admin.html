@@ -15,34 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
-  <style>
-    html.auth-pending body { display: none !important; }
-  </style>
-  <script>
-    (function () {
-      document.documentElement.classList.add('auth-pending');
-      function clearMarker() {
-        var secure = window.location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = 'itcore_session=; Path=/; Max-Age=0; SameSite=Lax' + secure;
-      }
-      function hasSupabaseToken() {
-        try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var key = localStorage.key(i);
-            if (!key || !/^sb-.*-auth-token$/.test(key)) continue;
-            var raw = localStorage.getItem(key);
-            var parsed = raw ? JSON.parse(raw) : null;
-            if (parsed && parsed.access_token) return true;
-          }
-        } catch (_) {}
-        return false;
-      }
-      if (!hasSupabaseToken()) {
-        clearMarker();
-        window.location.replace('/login');
-      }
-    })();
-  </script>
+  <script src="auth-guard.js"></script>
 </head>
 <body>
 
@@ -54,10 +27,10 @@
           <path d="M8 21h8M12 17v4" />
         </svg>
         IT-Core <span>AI</span>
-        <small class="nav-hide-mobile" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">| Dept. Sistemas</small>
+        <small class="nav-hide-mobile brand-sub">| Dept. Sistemas</small>
       </a>
       <nav class="nav-links">
-        <button type="button" id="logoutBtn" class="btn-outline btn-sm" style="display: none;" onclick="adminLogout()">Salir</button>
+        <button type="button" id="logoutBtn" class="btn-outline btn-sm is-hidden">Salir</button>
       </nav>
     </div>
   </header>
@@ -66,22 +39,22 @@
     <div class="wrap">
 
       <!-- Dashboard privado (protegido por sesión y rol admin en app.js) -->
-      <section id="dashboardSection" style="display: none;">
+      <section id="dashboardSection" class="is-hidden">
         <div class="admin-head">
           <div>
             <span class="badge-top">Control operativo</span>
             <h2>Bandeja de Tickets, Solicitudes y Usuarios</h2>
           </div>
-          <button type="button" class="btn-primary" onclick="toggleRulesPanel()">⚙️ Reglas del Cerebro IA</button>
+          <button type="button" class="btn-primary" id="toggleRulesPanelBtn">⚙️ Reglas del Cerebro IA</button>
         </div>
 
-        <div id="rulesPanel" class="feature-card rules-panel" style="display: none;">
-          <h3 style="margin-bottom: 0.4rem;">Instrucciones Internas para la IA</h3>
-          <p style="margin-bottom: 1rem;">Define qué políticas debe respetar el asistente al responder a los empleados:</p>
+        <div id="rulesPanel" class="feature-card rules-panel is-hidden">
+          <h3 class="rules-title">Instrucciones Internas para la IA</h3>
+          <p class="rules-desc">Define qué políticas debe respetar el asistente al responder a los empleados:</p>
           <div class="form-group">
             <textarea id="aiRulesText" rows="5">Eres el asistente de soporte técnico nivel 1 de la empresa. Responde en español, de forma amable, clara y en máximo 3 pasos cortos. Los usuarios no tienen permiso para abrir Configuración ni instalar software; nunca pidas abrir Configuración, ejecutar comandos de administrador ni instalar programas. Si el caso requiere ajuste restringido o daño físico, indícale que envíe el ticket a Sistemas.</textarea>
           </div>
-          <button type="button" class="btn-primary" onclick="saveAiRules()">Guardar Reglas en la Nube</button>
+          <button type="button" class="btn-primary" id="saveAiRulesBtn">Guardar Reglas en la Nube</button>
         </div>
 
         <div class="admin-tabs" role="tablist" aria-label="Secciones del panel de Sistemas">
@@ -110,7 +83,7 @@
           </div>
         </div>
 
-        <div id="tabRequests" class="admin-tab-panel" style="display: none;">
+        <div id="tabRequests" class="admin-tab-panel is-hidden">
           <div class="table-scroll">
             <table class="ticket-table">
               <thead>
@@ -130,7 +103,7 @@
           </div>
         </div>
 
-        <div id="tabUsers" class="admin-tab-panel" style="display: none;">
+        <div id="tabUsers" class="admin-tab-panel is-hidden">
           <div class="admin-toolbar">
             <p class="admin-toolbar-note">Crea cuentas nuevas o gestiona el estado activo de los usuarios existentes.</p>
             <button type="button" class="btn-primary" id="openCreateUserBtn">+ Crear usuario</button>
@@ -164,7 +137,7 @@
         <h2 id="createUserModalTitle">Crear usuario en Supabase</h2>
         <button type="button" class="admin-modal-close" id="closeCreateUserXBtn" aria-label="Cerrar">&times;</button>
       </div>
-      <p id="createUserSubtitle" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.1rem;">
+      <p id="createUserSubtitle" class="modal-desc-admin">
         La cuenta se crea confirmada al instante en Supabase Auth y en <code>public.profiles</code>.
       </p>
 
@@ -203,26 +176,26 @@
             <input type="text" id="cuPassword" minlength="8" maxlength="128" required autocomplete="new-password" />
             <button type="button" class="btn-outline" id="cuGenerateBtn">Generar</button>
           </div>
-          <small style="color: var(--text-muted); font-size: 0.78rem;">Mínimo 8 caracteres. Podrás copiarla una sola vez después de crear el usuario.</small>
+          <small class="field-note-muted">Mínimo 8 caracteres. Podrás copiarla una sola vez después de crear el usuario.</small>
         </div>
         <div id="cuMsg" class="admin-msg-box" role="status" aria-live="polite"></div>
-        <div style="display: flex; gap: 0.65rem; justify-content: flex-end; margin-top: 1.1rem;">
+        <div class="modal-actions-admin">
           <button type="button" class="btn-outline" id="closeCreateUserBtn">Cancelar</button>
           <button type="submit" class="btn-primary" id="cuSubmitBtn">Crear usuario</button>
         </div>
       </form>
 
-      <div id="createUserResult" style="display: none;">
+      <div id="createUserResult" class="is-hidden">
         <div class="creds-box">
-          <p style="font-weight: 700; color: #166534; margin-bottom: 0.5rem;">✅ Usuario creado correctamente</p>
-          <p style="margin: 0.25rem 0;"><strong>Usuario:</strong> <code id="resUsername"></code></p>
-          <p style="margin: 0.25rem 0;"><strong>Contraseña temporal:</strong> <code id="resPassword"></code></p>
-          <p style="margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--text-muted);">
+          <p class="creds-title">✅ Usuario creado correctamente</p>
+          <p class="creds-line"><strong>Usuario:</strong> <code id="resUsername"></code></p>
+          <p class="creds-line"><strong>Contraseña temporal:</strong> <code id="resPassword"></code></p>
+          <p class="creds-note">
             Comparte estas credenciales por un canal seguro con el empleado. No se vuelven a mostrar al cerrar esta ventana.
           </p>
         </div>
         <div id="resCopyMsg" class="admin-msg-box" role="status" aria-live="polite"></div>
-        <div style="display: flex; gap: 0.65rem; justify-content: flex-end; margin-top: 1rem;">
+        <div class="modal-actions-result">
           <button type="button" class="btn-outline" id="cuCopyCredsBtn">Copiar credenciales</button>
           <button type="button" class="btn-primary" id="cuDoneBtn">Listo</button>
         </div>
