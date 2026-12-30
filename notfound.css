@@ -5,7 +5,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
-  background: #f4f7fb;
+  background: linear-gradient(135deg, #f4f7fb 0%, #ffffff 55%, #e8f0fe 100%);
   color: #0f172a;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
@@ -19,15 +19,29 @@ body {
   text-align: center;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
 }
+.notfound-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1.08rem;
+  color: #0f172a;
+  text-decoration: none;
+  margin-bottom: 1.15rem;
+}
+.notfound-brand span {
+  color: #0047cc;
+}
 .notfound-code {
-  display: inline-block;
+  display: table;
+  margin: 0 auto 0.9rem;
   font-size: 0.82rem;
   font-weight: 700;
   color: #0047cc;
   background: #eff6ff;
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  margin-bottom: 0.9rem;
 }
 .notfound-card h1 {
   font-size: 1.5rem;

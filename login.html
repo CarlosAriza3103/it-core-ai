@@ -57,57 +57,59 @@
     </div>
     <div class="msg-box" id="loginMsg" role="status" aria-live="polite"></div>
     <div class="privacy-footer-link">
-      Al usar esta plataforma aceptas nuestra <a href="privacidad.html?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a> (Ley 1581).
+      Al usar esta plataforma aceptas nuestra <a href="/privacidad?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a> (Ley 1581).
     </div>
   </main>
 
   <div class="modal-req" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle" aria-hidden="true">
-    <div class="auth-card">
-      <div class="modal-header">
-        <h2 id="requestModalTitle">Solicitar Acceso</h2>
-        <button type="button" class="modal-close-btn" id="closeRequestXBtn" aria-label="Cerrar">&times;</button>
+    <div class="auth-card modal-card-shell">
+      <div class="modal-scroll">
+        <div class="modal-header">
+          <h2 id="requestModalTitle">Solicitar Acceso</h2>
+          <button type="button" class="modal-close-btn" id="closeRequestXBtn" aria-label="Cerrar">&times;</button>
+        </div>
+        <p>Se enviará una solicitud a Sistemas para crear tu usuario. Recibirás una contraseña temporal una vez aprobada.</p>
+        <form id="requestForm">
+          <div class="field">
+            <label for="reqName">Nombre completo</label>
+            <input type="text" id="reqName" placeholder="Ej: María Rodríguez" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="reqUser">Usuario deseado (sin correo)</label>
+            <input type="text" id="reqUser" placeholder="Ej: mrodriguez" autocomplete="username" minlength="3" maxlength="40" required />
+            <small class="field-hint">Solo letras minúsculas, números, punto, guión o guión bajo (mín. 3 caracteres).</small>
+          </div>
+          <div class="field">
+            <label for="reqArea">Área</label>
+            <select id="reqArea" required>
+              <option value="">Selecciona...</option>
+              <option value="Administración / Contabilidad">Administración / Contabilidad</option>
+              <option value="Logística y Almacén">Logística y Almacén</option>
+              <option value="Ventas / Comercial">Ventas / Comercial</option>
+              <option value="Operaciones / Producción">Operaciones / Producción</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <p class="modal-security-note">
+            Por seguridad, no solicitamos contraseñas por este formulario. Sistemas asignará una contraseña temporal al crear tu cuenta.
+          </p>
+
+          <div class="privacy-check">
+            <input type="checkbox" id="reqPrivacy" required />
+            <label for="reqPrivacy">
+              Autorizo el tratamiento de mis datos según la
+              <a href="/privacidad?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>
+              (Ley 1581 de 2012).
+            </label>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Enviar solicitud a Sistemas</button>
+            <button type="button" class="btn-ghost" id="closeRequestBtn">Cancelar</button>
+          </div>
+        </form>
+        <div class="msg-box" id="reqMsg" role="status" aria-live="polite"></div>
       </div>
-      <p>Se enviará una solicitud a Sistemas para crear tu usuario. Recibirás una contraseña temporal una vez aprobada.</p>
-      <form id="requestForm">
-        <div class="field">
-          <label for="reqName">Nombre completo</label>
-          <input type="text" id="reqName" placeholder="Ej: María Rodríguez" autocomplete="name" required />
-        </div>
-        <div class="field">
-          <label for="reqUser">Usuario deseado (sin correo)</label>
-          <input type="text" id="reqUser" placeholder="Ej: mrodriguez" autocomplete="username" minlength="3" maxlength="40" required />
-          <small class="field-hint">Solo letras minúsculas, números, punto, guión o guión bajo (mín. 3 caracteres).</small>
-        </div>
-        <div class="field">
-          <label for="reqArea">Área</label>
-          <select id="reqArea" required>
-            <option value="">Selecciona...</option>
-            <option value="Administración / Contabilidad">Administración / Contabilidad</option>
-            <option value="Logística y Almacén">Logística y Almacén</option>
-            <option value="Ventas / Comercial">Ventas / Comercial</option>
-            <option value="Operaciones / Producción">Operaciones / Producción</option>
-            <option value="Otro">Otro</option>
-          </select>
-        </div>
-        <p class="modal-security-note">
-          Por seguridad, no solicitamos contraseñas por este formulario. Sistemas asignará una contraseña temporal al crear tu cuenta.
-        </p>
-
-        <div class="privacy-check">
-          <input type="checkbox" id="reqPrivacy" required />
-          <label for="reqPrivacy">
-            Autorizo el tratamiento de mis datos según la
-            <a href="privacidad.html?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>
-            (Ley 1581 de 2012).
-          </label>
-        </div>
-
-        <div class="actions">
-          <button type="submit" class="btn-primary">Enviar solicitud a Sistemas</button>
-          <button type="button" class="btn-ghost" id="closeRequestBtn">Cancelar</button>
-        </div>
-      </form>
-      <div class="msg-box" id="reqMsg" role="status" aria-live="polite"></div>
     </div>
   </div>
 
