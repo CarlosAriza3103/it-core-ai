@@ -1174,3 +1174,172 @@ html.auth-pending body {
   white-space: pre-line;
   font-size: 0.84rem;
 }
+
+/* ================= ADMIN: KPIs, FILTROS, EXPORTAR ================= */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  box-shadow: var(--shadow-card);
+}
+
+.kpi-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-main);
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kpi-warn .kpi-value { color: #b45309; }
+.kpi-info .kpi-value { color: #1d4ed8; }
+.kpi-ok .kpi-value { color: #15803d; }
+.kpi-danger .kpi-value { color: #b91c1c; }
+
+.ticket-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.filter-input {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 0.86rem;
+  background: #ffffff;
+  color: var(--text-main);
+  font-family: inherit;
+}
+
+input.filter-input {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.ticket-count-note {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.badge-info {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.tab-count {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding: 0.05rem 0.4rem;
+  margin-left: 0.25rem;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btn-danger-outline {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.btn-danger-outline:hover {
+  background: #fee2e2;
+  border-color: #b91c1c;
+  color: #991b1b;
+}
+
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ================= EMPLEADO: MIS TICKETS ================= */
+.nav-link-btn {
+  background: none;
+  border: none;
+  padding: 0.35rem 0.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.nav-link-btn:hover {
+  color: var(--primary-blue);
+}
+
+.modal-card-wide {
+  max-width: 640px;
+}
+
+.my-tickets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.my-ticket {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 0.95rem;
+  background: #ffffff;
+}
+
+.my-ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.35rem;
+}
+
+.my-ticket-summary {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.my-ticket-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.my-tickets-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 1.2rem 0;
+  font-size: 0.9rem;
+}
+
+.privacy-read-link {
+  margin: -0.35rem 0 0;
+  padding-left: 1.45rem;
+  font-size: 0.8rem;
+}

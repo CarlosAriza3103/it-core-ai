@@ -1,6 +1,9 @@
 (() => {
-  const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
+  // La configuración llega desde /config.js (variables de Cloudflare Pages por entorno).
+  const CONFIG = window.ITCORE_CONFIG || {};
+  const SUPABASE_URL = CONFIG.supabaseUrl || 'https://dszuvjxxostyvpsfgken.supabase.co';
+  const SUPABASE_ANON_KEY = CONFIG.supabaseAnonKey || 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
+  const TURNSTILE_SITE_KEY = CONFIG.turnstileSiteKey || '';
   const INTERNAL_DOMAIN = 'usuarios.itcore.internal';
 
   let sb = null;
@@ -71,9 +74,43 @@
     if (type === 'success') el.classList.add('msg-success');
   }
 
+  // ---- Turnstile (antispam del formulario de solicitud) ----
+  let turnstileWidgetId = null;
+  let turnstileToken = '';
+
+  function renderTurnstile(retries = 20) {
+    const box = document.getElementById('reqTurnstile');
+    if (!box || turnstileWidgetId !== null || !TURNSTILE_SITE_KEY) return;
+    if (!window.turnstile) {
+      // El script de Cloudflare carga async: reintenta unos instantes
+      if (retries > 0) setTimeout(() => renderTurnstile(retries - 1), 250);
+      return;
+    }
+    turnstileWidgetId = window.turnstile.render(box, {
+      sitekey: TURNSTILE_SITE_KEY,
+      language: 'es',
+      theme: 'light',
+      callback: (token) => {
+        turnstileToken = token;
+      },
+      'expired-callback': () => {
+        turnstileToken = '';
+      },
+      'error-callback': () => {
+        turnstileToken = '';
+      }
+    });
+  }
+
+  function resetTurnstile() {
+    turnstileToken = '';
+    if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+  }
+
   function openModal() {
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
+    renderTurnstile();
     setTimeout(() => firstModalField?.focus(), 0);
   }
 
@@ -186,9 +223,7 @@
       full_name: document.getElementById('reqName').value.trim(),
       requested_username: normalizeUser(document.getElementById('reqUser').value),
       area: document.getElementById('reqArea').value,
-      privacy_accepted_at: new Date().toISOString(),
-      privacy_policy_version: 'v1.0',
-      created_at: new Date().toISOString()
+      privacy_accepted: true
     };
 
     if (!payload.requested_username || payload.requested_username.length < 3) {
@@ -196,8 +231,8 @@
       return;
     }
 
-    if (!sb) {
-      setMsg(reqMsg, 'No se pudo conectar con Supabase. Intenta más tarde.', 'error');
+    if (!turnstileToken) {
+      setMsg(reqMsg, 'Completa la verificación antispam antes de enviar.', 'error');
       return;
     }
 
@@ -205,10 +240,14 @@
     setMsg(reqMsg, 'Registrando solicitud...', 'info');
 
     try {
-      const { error: dbErr } = await sb.from('access_requests').insert(payload);
-      if (dbErr) {
-        console.error('Access request DB error:', dbErr);
-        setMsg(reqMsg, 'No se pudo registrar la solicitud. Verifica los datos e intenta de nuevo.', 'error');
+      const res = await fetch('/api/request-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, turnstile_token: turnstileToken })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMsg(reqMsg, data?.error || 'No se pudo registrar la solicitud. Verifica los datos e intenta de nuevo.', 'error');
         return;
       }
 
@@ -218,7 +257,10 @@
         'success'
       );
       e.target.reset();
+    } catch (err) {
+      setMsg(reqMsg, 'No se pudo conectar con el servidor. Intenta más tarde.', 'error');
     } finally {
+      resetTurnstile();
       if (submitBtn) submitBtn.disabled = false;
     }
   });

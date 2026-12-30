@@ -1,6 +1,9 @@
 // Configuración de Supabase (URL raíz del proyecto, sin /rest/v1 ni barra final)
-const SUPABASE_URL = 'https://dszuvjxxostyvpsfgken.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
+// Los valores llegan desde /config.js (variables de Cloudflare Pages por entorno: producción vs preview).
+// Si /config.js no cargara, se usan los de producción.
+const APP_CONFIG = window.ITCORE_CONFIG || {};
+const SUPABASE_URL = APP_CONFIG.supabaseUrl || 'https://dszuvjxxostyvpsfgken.supabase.co';
+const SUPABASE_ANON_KEY = APP_CONFIG.supabaseAnonKey || 'sb_publishable_0RFW1eVMDejk838QDzj0GQ_iO7Q3AT_';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 window.sb = supabaseClient;
 
@@ -9,6 +12,7 @@ const TICKET_RETENTION_DAYS = 180;
 
 let conversationHistory = [];
 let isRedirectingToLogin = false;
+let currentUserId = null;
 
 /* ================= HIGIENE / PRIVACIDAD ================= */
 function redactSensitiveText(text) {
@@ -141,6 +145,9 @@ async function guardIndexSession() {
   // Mostrar "Salir" y controlar "Acceso Sistemas" según el rol
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) logoutBtn.classList.remove('is-hidden');
+
+  currentUserId = session.user.id;
+  document.getElementById('myTicketsBtn')?.classList.remove('is-hidden');
 
   const adminLink = document.querySelector('.btn-admin-link');
   if (adminLink) {
@@ -436,6 +443,125 @@ async function saveAiRules() {
 }
 
 let ticketsClickBound = false;
+let adminTicketsCache = [];
+let ticketFiltersBound = false;
+
+const TICKET_STATUS_BADGE = {
+  Pendiente: 'badge-warn',
+  'En proceso': 'badge-info',
+  Resuelto: 'badge-ok'
+};
+
+function getTicketFilters() {
+  return {
+    text: (document.getElementById('ticketSearch')?.value || '').trim().toLowerCase(),
+    status: document.getElementById('ticketStatusFilter')?.value || '',
+    priority: document.getElementById('ticketPriorityFilter')?.value || ''
+  };
+}
+
+function getFilteredAdminTickets() {
+  const { text, status, priority } = getTicketFilters();
+  return adminTicketsCache.filter((t) => {
+    if (status && t.status !== status) return false;
+    if (priority && t.priority !== priority) return false;
+    if (text) {
+      const haystack = `${t.employee_name || ''} ${t.area || ''} ${t.extension || ''} ${t.diagnosis || ''}`.toLowerCase();
+      if (!haystack.includes(text)) return false;
+    }
+    return true;
+  });
+}
+
+function updateTicketKpis() {
+  const all = adminTicketsCache;
+  const open = all.filter((t) => t.status !== 'Resuelto');
+  const set = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(value);
+  };
+  set('kpiTotal', all.length);
+  set('kpiPending', all.filter((t) => t.status === 'Pendiente').length);
+  set('kpiProgress', all.filter((t) => t.status === 'En proceso').length);
+  set('kpiResolved', all.filter((t) => t.status === 'Resuelto').length);
+  set('kpiHigh', open.filter((t) => t.priority === 'Alta').length);
+}
+
+function renderAdminTickets() {
+  const tbody = document.getElementById('ticketsTableBody');
+  if (!tbody) return;
+
+  const filtered = getFilteredAdminTickets();
+  const note = document.getElementById('ticketCountNote');
+  if (note) note.textContent = `Mostrando ${filtered.length} de ${adminTicketsCache.length} tickets.`;
+
+  if (adminTicketsCache.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="table-empty-cell">No hay tickets escalados todavía.</td></tr>';
+    return;
+  }
+
+  if (filtered.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="table-empty-cell">Ningún ticket coincide con los filtros.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((t) => {
+      const created = t.created_at ? escapeHtml(new Date(t.created_at).toLocaleString()) : '';
+      const name = escapeHtml(t.employee_name);
+      const area = escapeHtml(t.area);
+      const extension = escapeHtml(t.extension);
+      const diagnosis = escapeHtml(t.diagnosis);
+      const priority = escapeHtml(t.priority);
+      const priorityClass = t.priority === 'Alta' ? 'prio-alta' : 'prio-media';
+      const statusClass = TICKET_STATUS_BADGE[t.status] || 'badge-warn';
+      const status = escapeHtml(t.status);
+      const numericId = Number(t.id);
+      const validId = Number.isInteger(numericId) && numericId > 0;
+
+      let actionHtml = '✅ Cerrado';
+      if (t.status !== 'Resuelto' && validId) {
+        const progressBtn =
+          t.status === 'Pendiente'
+            ? `<button type="button" class="btn-outline btn-table-action" data-ticket-id="${numericId}" data-ticket-action="in-progress">En proceso</button>`
+            : '';
+        actionHtml = `<div class="admin-actions-row">${progressBtn}<button type="button" class="btn-outline btn-table-action" data-ticket-id="${numericId}" data-ticket-action="resolve">Marcar Resuelto</button></div>`;
+      }
+
+      return `
+    <tr>
+      <td>${created}</td>
+      <td><strong>${name}</strong><br><small class="table-muted">${area} • ${extension}</small></td>
+      <td class="table-diagnosis-cell">${diagnosis}</td>
+      <td><span class="badge-priority ${priorityClass}">${priority}</span></td>
+      <td><span class="badge-status ${statusClass}">${status}</span></td>
+      <td>${actionHtml}</td>
+    </tr>
+  `;
+    })
+    .join('');
+}
+
+function bindTicketFilters() {
+  if (ticketFiltersBound) return;
+  ['ticketSearch', 'ticketStatusFilter', 'ticketPriorityFilter'].forEach((id) => {
+    const el = document.getElementById(id);
+    el?.addEventListener(id === 'ticketSearch' ? 'input' : 'change', renderAdminTickets);
+  });
+  document.getElementById('clearTicketFiltersBtn')?.addEventListener('click', () => {
+    const search = document.getElementById('ticketSearch');
+    const status = document.getElementById('ticketStatusFilter');
+    const priority = document.getElementById('ticketPriorityFilter');
+    if (search) search.value = '';
+    if (status) status.value = '';
+    if (priority) priority.value = '';
+    renderAdminTickets();
+  });
+  document.getElementById('exportTicketsBtn')?.addEventListener('click', exportTicketsCsv);
+  ticketFiltersBound = true;
+}
 
 async function loadAdminTickets() {
   const tbody = document.getElementById('ticketsTableBody');
@@ -446,7 +572,11 @@ async function loadAdminTickets() {
       const btn = event.target.closest('button[data-ticket-id]');
       if (!btn) return;
       const ticketId = Number(btn.dataset.ticketId);
-      if (Number.isInteger(ticketId) && ticketId > 0) {
+      if (!Number.isInteger(ticketId) || ticketId <= 0) return;
+      const action = btn.dataset.ticketAction;
+      if (action === 'in-progress') {
+        setTicketStatus(ticketId, 'En proceso');
+      } else {
         markResolved(ticketId);
       }
     });
@@ -463,60 +593,81 @@ async function loadAdminTickets() {
     return;
   }
 
-  if (!tickets || tickets.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="6" class="table-empty-cell">No hay tickets escalados todavía.</td></tr>';
-    return;
+  adminTicketsCache = tickets || [];
+  updateTicketKpis();
+  renderAdminTickets();
+}
+
+async function setTicketStatus(id, status) {
+  const update = { status };
+  if (status === 'Resuelto') {
+    const now = new Date();
+    update.resolved_at = now.toISOString();
+    update.retention_until = new Date(now.getTime() + TICKET_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  } else {
+    update.resolved_at = null;
+    update.retention_until = null;
   }
 
-  tbody.innerHTML = tickets
-    .map((t) => {
-      const created = t.created_at ? escapeHtml(new Date(t.created_at).toLocaleString()) : '';
-      const name = escapeHtml(t.employee_name);
-      const area = escapeHtml(t.area);
-      const extension = escapeHtml(t.extension);
-      const diagnosis = escapeHtml(t.diagnosis);
-      const priority = escapeHtml(t.priority);
-      const priorityClass = t.priority === 'Alta' ? 'prio-alta' : 'prio-media';
-      const status = escapeHtml(t.status);
-      const numericId = Number(t.id);
-      const actionHtml =
-        t.status !== 'Resuelto' && Number.isInteger(numericId) && numericId > 0
-          ? `<button type="button" class="btn-outline" data-ticket-id="${numericId}">Marcar Resuelto</button>`
-          : '✅ Cerrado';
-
-      return `
-    <tr>
-      <td>${created}</td>
-      <td><strong>${name}</strong><br><small class="table-muted">${area} • ${extension}</small></td>
-      <td class="table-diagnosis-cell">${diagnosis}</td>
-      <td><span class="badge-priority ${priorityClass}">${priority}</span></td>
-      <td>${status}</td>
-      <td>${actionHtml}</td>
-    </tr>
-  `;
-    })
-    .join('');
+  const { error } = await supabaseClient.from('tickets').update(update).eq('id', id);
+  if (error) {
+    alert('Error actualizando el ticket: ' + error.message);
+    return;
+  }
+  await loadAdminTickets();
 }
 
 async function markResolved(id) {
-  const now = new Date();
-  const retentionUntil = new Date(now.getTime() + TICKET_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  await setTicketStatus(id, 'Resuelto');
+}
 
-  const { error } = await supabaseClient
-    .from('tickets')
-    .update({
-      status: 'Resuelto',
-      resolved_at: now.toISOString(),
-      retention_until: retentionUntil.toISOString()
-    })
-    .eq('id', id);
+function csvCell(value) {
+  let s = String(value ?? '');
+  // Evita inyección de fórmulas al abrir el CSV en Excel/Sheets
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+}
 
-  if (!error) loadAdminTickets();
+function exportTicketsCsv() {
+  const rows = getFilteredAdminTickets();
+  if (rows.length === 0) {
+    alert('No hay tickets para exportar con los filtros actuales.');
+    return;
+  }
+
+  const fmt = (d) => (d ? new Date(d).toLocaleString('es-CO') : '');
+  const header = ['ID', 'Fecha', 'Empleado', 'Área', 'Correo', 'Prioridad', 'Estado', 'Resuelto el', 'Diagnóstico'];
+  const lines = [header.map(csvCell).join(',')];
+  rows.forEach((t) => {
+    lines.push(
+      [t.id, fmt(t.created_at), t.employee_name, t.area, t.extension, t.priority, t.status, fmt(t.resolved_at), t.diagnosis]
+        .map(csvCell)
+        .join(',')
+    );
+  });
+
+  // BOM UTF-8 para que Excel respete tildes y eñes
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `tickets-itcore-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 let requestsClickBound = false;
 let accessRequestsCache = new Map();
+
+function updateRequestsPendingBadge(requests) {
+  const badge = document.getElementById('requestsPendingCount');
+  if (!badge) return;
+  const pending = requests.filter((r) => r.status === 'pending').length;
+  badge.textContent = String(pending);
+  badge.classList.toggle('is-hidden', pending === 0);
+}
 
 async function loadAdminAccessRequests() {
   const tbody = document.getElementById('accessRequestsTableBody');
@@ -559,6 +710,7 @@ async function loadAdminAccessRequests() {
 
   accessRequestsCache = new Map();
   (requests || []).forEach((r) => accessRequestsCache.set(r.id, r));
+  updateRequestsPendingBadge(requests || []);
 
   if (!requests || requests.length === 0) {
     tbody.innerHTML =
@@ -641,6 +793,14 @@ async function loadAdminUsers() {
         return;
       }
 
+      const deleteBtn = event.target.closest('button[data-delete-user-id]');
+      if (deleteBtn) {
+        const userId = deleteBtn.dataset.deleteUserId;
+        const username = deleteBtn.dataset.deleteUsername || '';
+        if (userId) deleteUser(userId, username);
+        return;
+      }
+
       const btn = event.target.closest('button[data-user-id][data-next-active]');
       if (!btn) return;
       const userId = btn.dataset.userId;
@@ -680,11 +840,12 @@ async function loadAdminUsers() {
       const isSelf = currentAdminUserId && u.id === currentAdminUserId;
       const safeId = escapeHtml(u.id);
       const resetBtnHtml = `<button type="button" class="btn-outline btn-table-action" data-reset-user-id="${safeId}" data-reset-username="${username}">Cambiar clave</button>`;
+      const deleteBtnHtml = `<button type="button" class="btn-outline btn-table-action btn-danger-outline" data-delete-user-id="${safeId}" data-delete-username="${username}">Eliminar</button>`;
       const actionHtml = isSelf
         ? `<div class="admin-actions-row">${resetBtnHtml}<small class="table-muted">Tu cuenta</small></div>`
         : `<div class="admin-actions-row">${resetBtnHtml}<button type="button" class="btn-outline btn-table-action" data-user-id="${safeId}" data-next-active="${u.active ? 'false' : 'true'}">${
             u.active ? 'Desactivar' : 'Activar'
-          }</button></div>`;
+          }</button>${deleteBtnHtml}</div>`;
 
       return `
     <tr>
@@ -712,6 +873,40 @@ async function toggleUserActive(userId, active) {
   }
 
   await loadAdminUsers();
+}
+
+async function deleteUser(userId, username) {
+  const label = username || 'este usuario';
+  const ok = window.confirm(
+    `¿Eliminar definitivamente a "${label}"?\n\nSe borrará su cuenta de acceso. Sus tickets anteriores se conservan en el historial. Esta acción no se puede deshacer.`
+  );
+  if (!ok) return;
+
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const accessToken = sessionData?.session?.access_token;
+    if (!accessToken) {
+      redirectToLogin('sin sesión al eliminar usuario');
+      return;
+    }
+
+    const res = await fetch('/api/admin/delete-user', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ user_id: userId })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data?.error || 'No se pudo eliminar el usuario.');
+      return;
+    }
+    await loadAdminUsers();
+  } catch (err) {
+    alert('Error de red eliminando el usuario. Intenta de nuevo.');
+  }
 }
 
 let createUserModalBound = false;
@@ -1080,7 +1275,106 @@ function bindResetPasswordModal() {
   resetPasswordModalBound = true;
 }
 
+/* ================= MIS TICKETS (EMPLEADO) ================= */
+let lastFocusedBeforeMyTickets = null;
+
+function openMyTicketsModal() {
+  const modal = document.getElementById('myTicketsModal');
+  if (!modal) return;
+  lastFocusedBeforeMyTickets = document.activeElement;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  loadMyTickets();
+  setTimeout(() => document.getElementById('closeMyTicketsBtn')?.focus(), 0);
+}
+
+function closeMyTicketsModal() {
+  const modal = document.getElementById('myTicketsModal');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  if (lastFocusedBeforeMyTickets && typeof lastFocusedBeforeMyTickets.focus === 'function') {
+    lastFocusedBeforeMyTickets.focus();
+  }
+}
+
+function ticketSummaryText(diagnosis) {
+  const firstLine = String(diagnosis || '').split('\n')[0].replace(/^Resumen:\s*/i, '').trim();
+  return firstLine.length > 160 ? `${firstLine.slice(0, 157)}...` : firstLine || 'Sin resumen';
+}
+
+async function loadMyTickets() {
+  const list = document.getElementById('myTicketsList');
+  if (!list) return;
+  list.innerHTML = '<p class="my-tickets-empty">Cargando tus tickets...</p>';
+
+  if (!currentUserId) {
+    list.innerHTML = '<p class="my-tickets-empty">No se pudo identificar tu sesión.</p>';
+    return;
+  }
+
+  const { data: tickets, error } = await supabaseClient
+    .from('tickets')
+    .select('id, created_at, status, priority, area, diagnosis, resolved_at')
+    .eq('user_id', currentUserId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  if (error) {
+    list.innerHTML = `<p class="my-tickets-empty">Error cargando tus tickets: ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+
+  if (!tickets || tickets.length === 0) {
+    list.innerHTML =
+      '<p class="my-tickets-empty">Aún no has enviado tickets. Cuando escales un caso a Sistemas, lo verás aquí.</p>';
+    return;
+  }
+
+  const hints = {
+    Pendiente: 'En cola: Sistemas aún no lo ha tomado.',
+    'En proceso': 'Sistemas lo está atendiendo.'
+  };
+
+  list.innerHTML = tickets
+    .map((t) => {
+      const badge = TICKET_STATUS_BADGE[t.status] || 'badge-warn';
+      const created = t.created_at ? new Date(t.created_at).toLocaleString() : '';
+      const resolved = t.resolved_at ? new Date(t.resolved_at).toLocaleString() : '';
+      const hint = t.status === 'Resuelto' ? `Resuelto el ${resolved}.` : hints[t.status] || '';
+      return `
+    <article class="my-ticket">
+      <div class="my-ticket-head">
+        <strong>Ticket #${escapeHtml(t.id)}</strong>
+        <span class="badge-status ${badge}">${escapeHtml(t.status)}</span>
+      </div>
+      <p class="my-ticket-summary">${escapeHtml(ticketSummaryText(t.diagnosis))}</p>
+      <small class="my-ticket-meta">${escapeHtml(created)} • Prioridad ${escapeHtml(t.priority)} • ${escapeHtml(t.area)}${
+        hint ? `<br>${escapeHtml(hint)}` : ''
+      }</small>
+    </article>
+  `;
+    })
+    .join('');
+}
+
+function bindMyTicketsModal() {
+  const modal = document.getElementById('myTicketsModal');
+  if (!modal) return;
+  document.getElementById('myTicketsBtn')?.addEventListener('click', openMyTicketsModal);
+  document.getElementById('closeMyTicketsBtn')?.addEventListener('click', closeMyTicketsModal);
+  document.getElementById('closeMyTicketsXBtn')?.addEventListener('click', closeMyTicketsModal);
+  document.getElementById('refreshMyTicketsBtn')?.addEventListener('click', loadMyTickets);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeMyTicketsModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeMyTicketsModal();
+  });
+}
+
 function bindIndexEvents() {
+  bindMyTicketsModal();
   document.getElementById('logoutBtn')?.addEventListener('click', handleLogout);
   document.getElementById('focusChatBtn')?.addEventListener('click', () => {
     document.getElementById('userInput')?.focus();
@@ -1096,6 +1390,7 @@ function bindIndexEvents() {
 }
 
 function bindAdminEvents() {
+  bindTicketFilters();
   document.getElementById('logoutBtn')?.addEventListener('click', adminLogout);
   document.getElementById('toggleRulesPanelBtn')?.addEventListener('click', toggleRulesPanel);
   document.getElementById('saveAiRulesBtn')?.addEventListener('click', saveAiRules);

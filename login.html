@@ -95,13 +95,14 @@
           </p>
 
           <div class="privacy-check">
-            <input type="checkbox" id="reqPrivacy" required />
-            <label for="reqPrivacy">
-              Autorizo el tratamiento de mis datos según la
-              <a href="/privacidad?from=login" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>
-              (Ley 1581 de 2012).
-            </label>
+            <input type="checkbox" id="reqPrivacy" required aria-describedby="reqPrivacyLink" />
+            <label for="reqPrivacy">Autorizo el tratamiento de mis datos personales (Ley 1581 de 2012).</label>
           </div>
+          <p class="privacy-read">
+            <a id="reqPrivacyLink" href="/privacidad?from=login" target="_blank" rel="noopener noreferrer">Leer la Política de Privacidad</a>
+          </p>
+
+          <div id="reqTurnstile" class="turnstile-box" aria-label="Verificación antispam"></div>
 
           <div class="actions">
             <button type="submit" class="btn-primary">Enviar solicitud a Sistemas</button>
@@ -113,7 +114,9 @@
     </div>
   </div>
 
+  <script src="/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script src="login.js"></script>
 </body>
 </html>

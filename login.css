@@ -434,3 +434,22 @@ body::before {
   padding: 0.55rem 0.75rem;
   margin: 0 0 0.72rem;
 }
+
+.privacy-read {
+  margin: -0.45rem 0 0.7rem;
+  padding-left: 1.55rem;
+  font-size: 0.8rem;
+}
+
+.privacy-read a {
+  color: var(--accent-login);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.turnstile-box {
+  display: flex;
+  justify-content: center;
+  min-height: 65px;
+  margin: 0.2rem 0 0.4rem;
+}

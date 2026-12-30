@@ -59,11 +59,37 @@
 
         <div class="admin-tabs" role="tablist" aria-label="Secciones del panel de Sistemas">
           <button type="button" class="admin-tab active" role="tab" aria-selected="true" data-admin-tab="tickets">Tickets</button>
-          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="requests">Solicitudes de Acceso</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="requests">Solicitudes de Acceso <span id="requestsPendingCount" class="tab-count is-hidden"></span></button>
           <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="users">Usuarios</button>
         </div>
 
         <div id="tabTickets" class="admin-tab-panel">
+          <div class="kpi-grid" aria-label="Resumen de tickets">
+            <div class="kpi-card"><span class="kpi-value" id="kpiTotal">0</span><span class="kpi-label">Total</span></div>
+            <div class="kpi-card kpi-warn"><span class="kpi-value" id="kpiPending">0</span><span class="kpi-label">Pendientes</span></div>
+            <div class="kpi-card kpi-info"><span class="kpi-value" id="kpiProgress">0</span><span class="kpi-label">En proceso</span></div>
+            <div class="kpi-card kpi-ok"><span class="kpi-value" id="kpiResolved">0</span><span class="kpi-label">Resueltos</span></div>
+            <div class="kpi-card kpi-danger"><span class="kpi-value" id="kpiHigh">0</span><span class="kpi-label">Alta prioridad abiertos</span></div>
+          </div>
+
+          <div class="ticket-filters">
+            <input type="search" id="ticketSearch" class="filter-input" placeholder="Buscar por empleado, área o texto..." aria-label="Buscar tickets" />
+            <select id="ticketStatusFilter" class="filter-input" aria-label="Filtrar por estado">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Resuelto">Resuelto</option>
+            </select>
+            <select id="ticketPriorityFilter" class="filter-input" aria-label="Filtrar por prioridad">
+              <option value="">Todas las prioridades</option>
+              <option value="Alta">Alta</option>
+              <option value="Media">Media</option>
+            </select>
+            <button type="button" class="btn-outline btn-table-action" id="clearTicketFiltersBtn">Limpiar</button>
+            <button type="button" class="btn-primary btn-table-action" id="exportTicketsBtn">⬇ Exportar CSV</button>
+          </div>
+          <p class="ticket-count-note" id="ticketCountNote" role="status" aria-live="polite"></p>
+
           <div class="table-scroll">
             <table class="ticket-table">
               <thead>
@@ -256,6 +282,7 @@
     </div>
   </footer>
 
+  <script src="/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>

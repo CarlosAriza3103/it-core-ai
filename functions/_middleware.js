@@ -16,6 +16,14 @@ export async function onRequest(context) {
   const rawPath = url.pathname;
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
 
+  // Archivos de documentación/infraestructura que no deben servirse públicamente
+  const isPrivateFile =
+    /^\/(supabase|docs|functions)(\/|$)/i.test(path) || /^\/(README\.md|schema\.sql)$/i.test(path);
+  if (isPrivateFile) {
+    const notFound = await context.env.ASSETS.fetch(new Request(`${url.origin}/__not_found__`));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+  }
+
   const isProtectedPage =
     path === '/' ||
     path === '/index' ||

@@ -30,6 +30,7 @@
     <nav class="nav-links">
       <a href="index.html" class="active">Mesa de Ayuda</a>
       <a href="#diagnosticos">Diagnóstico Rápido</a>
+      <button type="button" class="nav-link-btn is-hidden" id="myTicketsBtn">Mis tickets</button>
       <a href="admin.html" class="btn-admin-link is-hidden">Acceso Sistemas</a>
       <button type="button" class="btn-outline btn-logout-nav is-hidden" id="logoutBtn">
         Salir
@@ -199,13 +200,15 @@
         </div>
 
         <div class="form-group privacy-consent-row">
-          <input type="checkbox" id="ticketPrivacy" required />
+          <input type="checkbox" id="ticketPrivacy" required aria-describedby="ticketPrivacyLink" />
           <label for="ticketPrivacy">
-            Autorizo enviar mis datos y el historial del chat a Sistemas según la
-            <a href="privacidad.html" target="_blank" rel="noopener noreferrer" class="inline-privacy-link">Política de Privacidad</a>.
+            Autorizo enviar mis datos y el historial del chat a Sistemas (Ley 1581 de 2012).
             No incluyas contraseñas ni datos sensibles.
           </label>
         </div>
+        <p class="privacy-read-link">
+          <a id="ticketPrivacyLink" href="privacidad.html" target="_blank" rel="noopener noreferrer" class="inline-privacy-link">Leer la Política de Privacidad</a>
+        </p>
 
         <div class="modal-actions-end">
           <button type="button" class="btn-outline" id="closeTicketModalBtn">Cancelar</button>
@@ -215,7 +218,24 @@
     </div>
   </div>
 
+  <!-- Modal: seguimiento de los tickets del propio empleado -->
+  <div class="modal-backdrop" id="myTicketsModal" role="dialog" aria-modal="true" aria-labelledby="myTicketsTitle" aria-hidden="true">
+    <div class="modal-card modal-card-wide admin-modal-card">
+      <div class="admin-modal-header">
+        <h2 id="myTicketsTitle">Mis tickets</h2>
+        <button type="button" class="admin-modal-close" id="closeMyTicketsXBtn" aria-label="Cerrar">&times;</button>
+      </div>
+      <p class="modal-desc-admin">Aquí ves cómo van los casos que has enviado a Sistemas.</p>
+      <div id="myTicketsList" class="my-tickets-list" aria-live="polite"></div>
+      <div class="modal-actions-admin">
+        <button type="button" class="btn-outline" id="refreshMyTicketsBtn">Actualizar</button>
+        <button type="button" class="btn-primary" id="closeMyTicketsBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- SDK de Supabase y lógica de la aplicación -->
+  <script src="/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
