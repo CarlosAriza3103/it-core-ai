@@ -971,11 +971,12 @@ body.login-page .auth-card {
   display: flex;
   gap: 0.5rem;
   align-items: stretch;
+  flex-wrap: wrap;
 }
 
 .password-row input {
   flex: 1;
-  min-width: 0;
+  min-width: 150px;
 }
 
 .admin-msg-box {

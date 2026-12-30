@@ -392,6 +392,7 @@ async function showAdminDashboard() {
   if (logoutBtn) logoutBtn.classList.remove('is-hidden');
   bindAdminTabs();
   bindCreateUserModal();
+  bindResetPasswordModal();
   await Promise.all([
     loadAiRules(),
     loadAdminTickets(),
@@ -632,6 +633,14 @@ async function loadAdminUsers() {
 
   if (!usersClickBound) {
     tbody.addEventListener('click', (event) => {
+      const resetBtn = event.target.closest('button[data-reset-user-id]');
+      if (resetBtn) {
+        const userId = resetBtn.dataset.resetUserId;
+        const username = resetBtn.dataset.resetUsername || '';
+        if (userId) openResetPasswordModal({ userId, username });
+        return;
+      }
+
       const btn = event.target.closest('button[data-user-id][data-next-active]');
       if (!btn) return;
       const userId = btn.dataset.userId;
@@ -670,11 +679,12 @@ async function loadAdminUsers() {
         : '<span class="badge-status badge-danger">Inactivo</span>';
       const isSelf = currentAdminUserId && u.id === currentAdminUserId;
       const safeId = escapeHtml(u.id);
+      const resetBtnHtml = `<button type="button" class="btn-outline btn-table-action" data-reset-user-id="${safeId}" data-reset-username="${username}">Cambiar clave</button>`;
       const actionHtml = isSelf
-        ? '<small class="table-muted">Tu cuenta</small>'
-        : `<button type="button" class="btn-outline" data-user-id="${safeId}" data-next-active="${u.active ? 'false' : 'true'}">${
+        ? `<div class="admin-actions-row">${resetBtnHtml}<small class="table-muted">Tu cuenta</small></div>`
+        : `<div class="admin-actions-row">${resetBtnHtml}<button type="button" class="btn-outline btn-table-action" data-user-id="${safeId}" data-next-active="${u.active ? 'false' : 'true'}">${
             u.active ? 'Desactivar' : 'Activar'
-          }</button>`;
+          }</button></div>`;
 
       return `
     <tr>
@@ -897,6 +907,177 @@ function bindCreateUserModal() {
   });
 
   createUserModalBound = true;
+}
+
+let resetPasswordModalBound = false;
+let lastResetCredentialsText = '';
+let lastFocusedBeforeResetModal = null;
+
+function openResetPasswordModal({ userId, username }) {
+  const modal = document.getElementById('resetPasswordModal');
+  const form = document.getElementById('resetPasswordForm');
+  const result = document.getElementById('resetPasswordResult');
+  const pwInput = document.getElementById('rpPassword');
+  const toggleBtn = document.getElementById('rpToggleBtn');
+  if (!modal || !form || !result || !pwInput) return;
+
+  lastFocusedBeforeResetModal = document.activeElement;
+  form.reset();
+  form.classList.remove('is-hidden');
+  result.classList.add('is-hidden');
+  lastResetCredentialsText = '';
+
+  document.getElementById('rpUserId').value = userId || '';
+  document.getElementById('rpUsername').value = username || '';
+  document.getElementById('rpUsernameLabel').textContent = username || 'este usuario';
+  pwInput.type = 'password';
+  if (toggleBtn) {
+    toggleBtn.textContent = 'Mostrar';
+    toggleBtn.setAttribute('aria-label', 'Mostrar contraseña');
+    toggleBtn.setAttribute('aria-pressed', 'false');
+  }
+  setAdminMsg(document.getElementById('rpMsg'), '', 'info');
+  setAdminMsg(document.getElementById('rpCopyMsg'), '', 'info');
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  setTimeout(() => pwInput.focus(), 0);
+}
+
+function closeResetPasswordModal() {
+  const modal = document.getElementById('resetPasswordModal');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.getElementById('rpPassword').value = '';
+  document.getElementById('rpResPassword').textContent = '';
+  lastResetCredentialsText = '';
+  if (lastFocusedBeforeResetModal && typeof lastFocusedBeforeResetModal.focus === 'function') {
+    lastFocusedBeforeResetModal.focus();
+  }
+}
+
+async function handleResetPasswordSubmit(e) {
+  e.preventDefault();
+  const msgEl = document.getElementById('rpMsg');
+  const submitBtn = document.getElementById('rpSubmitBtn');
+  const form = document.getElementById('resetPasswordForm');
+  const result = document.getElementById('resetPasswordResult');
+  const userId = document.getElementById('rpUserId').value.trim();
+  const username = document.getElementById('rpUsername').value.trim();
+  const password = document.getElementById('rpPassword').value;
+
+  if (!userId) {
+    setAdminMsg(msgEl, 'Usuario inválido.', 'error');
+    return;
+  }
+  if (password.length < 8) {
+    setAdminMsg(msgEl, 'La nueva contraseña debe tener al menos 8 caracteres.', 'error');
+    return;
+  }
+
+  if (submitBtn) submitBtn.disabled = true;
+  setAdminMsg(msgEl, 'Guardando nueva contraseña en Supabase...', 'info');
+
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const accessToken = sessionData?.session?.access_token;
+    if (!accessToken) {
+      redirectToLogin('sin sesión al cambiar contraseña');
+      return;
+    }
+
+    const res = await fetch('/api/admin/reset-password', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ user_id: userId, password })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setAdminMsg(msgEl, data?.error || 'No se pudo cambiar la contraseña.', 'error');
+      return;
+    }
+
+    const finalUser = data.username || username;
+    const finalPw = data.new_password || password;
+    const isSelf = currentAdminUserId && userId === currentAdminUserId;
+
+    document.getElementById('rpResUsername').textContent = finalUser;
+    document.getElementById('rpResPassword').textContent = finalPw;
+    document.getElementById('rpResNote').textContent = isSelf
+      ? 'Esta es tu propia cuenta: usa la nueva contraseña la próxima vez que inicies sesión. No se vuelve a mostrar al cerrar esta ventana.'
+      : 'Comparte la nueva contraseña por un canal seguro con el empleado. No se vuelve a mostrar al cerrar esta ventana.';
+
+    lastResetCredentialsText =
+      `Acceso IT-Core AI (${window.location.origin}/login)\n` +
+      `Usuario: ${finalUser}\n` +
+      `Nueva contraseña: ${finalPw}`;
+
+    form.classList.add('is-hidden');
+    result.classList.remove('is-hidden');
+  } catch (err) {
+    setAdminMsg(msgEl, 'Error de red cambiando la contraseña. Intenta de nuevo.', 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+function bindResetPasswordModal() {
+  if (resetPasswordModalBound) return;
+  const modal = document.getElementById('resetPasswordModal');
+  if (!modal) return;
+
+  document.getElementById('closeResetPwBtn')?.addEventListener('click', closeResetPasswordModal);
+  document.getElementById('closeResetPwXBtn')?.addEventListener('click', closeResetPasswordModal);
+  document.getElementById('rpDoneBtn')?.addEventListener('click', closeResetPasswordModal);
+
+  const pwInput = document.getElementById('rpPassword');
+  const toggleBtn = document.getElementById('rpToggleBtn');
+  toggleBtn?.addEventListener('click', () => {
+    const showing = pwInput.type === 'text';
+    pwInput.type = showing ? 'password' : 'text';
+    toggleBtn.textContent = showing ? 'Mostrar' : 'Ocultar';
+    toggleBtn.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
+    toggleBtn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+    pwInput.focus();
+  });
+
+  document.getElementById('rpGenerateBtn')?.addEventListener('click', () => {
+    pwInput.value = generateAdminTempPassword(14);
+    pwInput.type = 'text';
+    if (toggleBtn) {
+      toggleBtn.textContent = 'Ocultar';
+      toggleBtn.setAttribute('aria-label', 'Ocultar contraseña');
+      toggleBtn.setAttribute('aria-pressed', 'true');
+    }
+  });
+
+  document.getElementById('rpCopyCredsBtn')?.addEventListener('click', async () => {
+    const copyMsg = document.getElementById('rpCopyMsg');
+    if (!lastResetCredentialsText) return;
+    try {
+      await navigator.clipboard.writeText(lastResetCredentialsText);
+      setAdminMsg(copyMsg, 'Credenciales copiadas al portapapeles.', 'success');
+    } catch {
+      setAdminMsg(copyMsg, 'No se pudo copiar automáticamente; selecciona y copia los valores.', 'error');
+    }
+  });
+
+  document.getElementById('resetPasswordForm')?.addEventListener('submit', handleResetPasswordSubmit);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeResetPasswordModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      closeResetPasswordModal();
+    }
+  });
+
+  resetPasswordModalBound = true;
 }
 
 function bindIndexEvents() {

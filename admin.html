@@ -203,6 +203,53 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="resetPasswordModal" role="dialog" aria-modal="true" aria-labelledby="resetPasswordModalTitle" aria-hidden="true">
+    <div class="modal-card admin-modal-card">
+      <div class="admin-modal-header">
+        <h2 id="resetPasswordModalTitle">Cambiar contraseña</h2>
+        <button type="button" class="admin-modal-close" id="closeResetPwXBtn" aria-label="Cerrar">&times;</button>
+      </div>
+      <p id="rpSubtitle" class="modal-desc-admin">
+        Se actualizará directamente en Supabase Auth para <strong id="rpUsernameLabel"></strong>.
+      </p>
+
+      <form id="resetPasswordForm">
+        <input type="hidden" id="rpUserId" value="" />
+        <input type="hidden" id="rpUsername" value="" />
+        <div class="form-group">
+          <label for="rpPassword">Nueva contraseña</label>
+          <div class="password-row">
+            <input type="password" id="rpPassword" placeholder="Mínimo 8 caracteres" minlength="8" maxlength="128" required autocomplete="new-password" />
+            <button type="button" class="btn-outline" id="rpToggleBtn" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+            <button type="button" class="btn-outline" id="rpGenerateBtn">Generar</button>
+          </div>
+          <small class="field-note-muted">Mínimo 8 caracteres. El cambio se guarda al instante en Supabase.</small>
+        </div>
+        <div id="rpMsg" class="admin-msg-box" role="status" aria-live="polite"></div>
+        <div class="modal-actions-admin">
+          <button type="button" class="btn-outline" id="closeResetPwBtn">Cancelar</button>
+          <button type="submit" class="btn-primary" id="rpSubmitBtn">Guardar nueva clave</button>
+        </div>
+      </form>
+
+      <div id="resetPasswordResult" class="is-hidden">
+        <div class="creds-box">
+          <p class="creds-title">✅ Contraseña actualizada en Supabase</p>
+          <p class="creds-line"><strong>Usuario:</strong> <code id="rpResUsername"></code></p>
+          <p class="creds-line"><strong>Nueva contraseña:</strong> <code id="rpResPassword"></code></p>
+          <p class="creds-note" id="rpResNote">
+            Comparte la nueva contraseña por un canal seguro. No se vuelve a mostrar al cerrar esta ventana.
+          </p>
+        </div>
+        <div id="rpCopyMsg" class="admin-msg-box" role="status" aria-live="polite"></div>
+        <div class="modal-actions-result">
+          <button type="button" class="btn-outline" id="rpCopyCredsBtn">Copiar credenciales</button>
+          <button type="button" class="btn-primary" id="rpDoneBtn">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-bottom">IT-Core AI · Panel del Departamento de Sistemas</div>
